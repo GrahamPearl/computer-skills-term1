@@ -1,0 +1,1782 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="showroom">
+  <title>Grade 8 typing.com Enrolment Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@100..900&family=Inter:wght@100..900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces */
+      --background: #fbfbfd;
+      --surface-container-low: #f5f5f7;
+      --surface-container: #e8e8ed;
+      --surface-container-high: #dcdce1;
+
+      /* Ink */
+      --on-surface: #1d1d1f;
+      --on-surface-variant: #6e6e73;
+
+      /* Rules */
+      --outline: #d2d2d7;
+      --outline-variant: #e5e5ea;
+
+      /* Accents */
+      --primary: #006bd6;
+      --primary-hover: #0058b0;
+      --on-primary: #ffffff;
+      --primary-container: #e8f1fd;
+      --on-primary-container: #0058b0;
+      --secondary: #bf4800;
+      --tertiary: #1d1d1f;
+      --error: #d70015;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #006bd6;
+      --data-2: #bf4800;
+      --data-3: #248a3d;
+      --data-4: #8944ab;
+      --data-context: #aeaeb2;
+
+      /* Fonts */
+      --font-headline: 'Inter Tight', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-label: 'Inter', sans-serif;
+
+      /* Shape */
+      --rounded: 9999px;
+      --rounded-md: 0.75rem;
+      --rounded-lg: 1.25rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --headline-tracking: -0.035em;
+      --section-tracking: -0.02em;
+      --figure-tracking: -0.03em;
+      --tile-shadow-hover: 0 8px 28px rgb(0 0 0 / 0.08);
+      --focus-ring-shadow: 0 0 0 4px rgb(0 107 214 / 0.16);
+      --chevron: " \203A";
+
+      /* Semantic */
+      --positive: #248a3d;
+      --positive-container: #e6f4ea;
+      --on-positive-container: #186429;
+      --warning: #bf4800;
+      --focus: #006bd6;
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.5rem, 1.5rem + 4vw, 4.25rem);
+      --headline-size: clamp(1.875rem, 1.25rem + 2.2vw, 2.75rem);
+      --subhead-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+      --body-size: clamp(1.0625rem, 1rem + 0.25vw, 1.125rem);
+      --label-size: clamp(0.8125rem, 0.78rem + 0.15vw, 0.875rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: 0 var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Accessibility focus */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Navigation bar */
+    .top-nav {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--space-lg) var(--space-lg) 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .brand-mark {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      letter-spacing: var(--section-tracking);
+      color: var(--on-surface);
+      text-decoration: none;
+    }
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      border: 0;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+    }
+    .nav-pill:hover {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+    }
+
+    /* Tonal bands */
+    .band {
+      padding-block: var(--space-2xl);
+    }
+    .band.hero-band {
+      padding-block: var(--space-xl) var(--space-2xl);
+    }
+    .band.alt {
+      background: var(--surface-container-low);
+    }
+
+    /* Showroom headline stack */
+    .headline-stack {
+      text-align: center;
+      padding-block: var(--space-lg) var(--space-xl);
+    }
+    .eyebrow {
+      display: inline-block;
+      color: var(--secondary);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      margin-bottom: var(--space-sm);
+    }
+    .headline-stack h1 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--display-size);
+      letter-spacing: var(--headline-tracking);
+      line-height: 1.05;
+      color: var(--on-surface);
+      margin: 0 auto;
+      max-width: 18ch;
+    }
+    .headline-stack h2 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--headline-size);
+      letter-spacing: var(--section-tracking);
+      line-height: 1.08;
+      color: var(--on-surface);
+      margin: 0 auto;
+      max-width: 24ch;
+    }
+    .headline-stack .lede {
+      color: var(--on-surface-variant);
+      max-width: 48ch;
+      margin: var(--space-md) auto 0;
+      font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
+      line-height: 1.5;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-lg);
+      margin-top: var(--space-lg);
+    }
+
+    /* Buttons & links */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      background: var(--primary);
+      color: var(--on-primary);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      line-height: 1;
+      padding: var(--space-sm) var(--space-lg);
+      border: 0;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      line-height: 1;
+      padding: var(--space-sm) var(--space-md);
+      border: 0;
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn-secondary:hover {
+      background: var(--surface-container-high);
+    }
+    .btn-secondary:active {
+      transform: scale(0.98);
+    }
+
+    .link-more {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-xs);
+      color: var(--primary);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-decoration: none;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+    }
+    .link-more:hover {
+      text-decoration: underline;
+    }
+    .link-more::after {
+      content: var(--chevron);
+      margin-left: var(--space-xs);
+    }
+
+    /* Tiles */
+    .tile {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl) var(--space-lg);
+      border: 0;
+    }
+    .band.alt .tile {
+      background: var(--background);
+    }
+    .tile.figure {
+      text-align: center;
+      padding: var(--space-lg);
+    }
+    .tile.figure .label {
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      font-weight: 500;
+      margin-bottom: var(--space-xs);
+    }
+    .tile.figure .value {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: clamp(2rem, 1.5rem + 1.5vw, 2.75rem);
+      letter-spacing: var(--figure-tracking);
+      line-height: 1.1;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+    .tile.figure .caption {
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      font-weight: 500;
+      margin-top: var(--space-xs);
+    }
+
+    .figures-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-lg);
+      margin-top: var(--space-xl);
+    }
+
+    /* Segmented class filter bar */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-xl);
+    }
+    .segmented-track {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      background: var(--surface-container);
+      padding: var(--space-xs);
+      border-radius: var(--rounded);
+    }
+    .seg-btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: 0;
+      background: transparent;
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+    }
+    .seg-btn:hover {
+      background: var(--surface-container-high);
+    }
+    .seg-btn.is-active {
+      background: var(--background);
+      color: var(--on-surface);
+    }
+
+    /* Class directory grid: 4 columns on desktop so 7 classes + 1 utility tile form 2 clean rows */
+    .classes-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+
+    .class-wrapper {
+      container-type: inline-size;
+      display: flex;
+    }
+    .class-card {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: var(--space-lg);
+      transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+    }
+    .class-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--tile-shadow-hover);
+    }
+    .class-card.is-selected {
+      box-shadow: var(--tile-shadow-hover);
+      outline: 2px solid var(--primary);
+      outline-offset: -2px;
+    }
+    .class-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .class-code {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .chip.is-ready {
+      background: var(--positive-container);
+      color: var(--on-positive-container);
+    }
+    .class-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      letter-spacing: var(--section-tracking);
+      line-height: 1.15;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .class-desc {
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      line-height: 1.5;
+      margin: 0;
+    }
+    .url-preview-box {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-md);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.8125rem;
+      color: var(--on-surface);
+      word-break: break-all;
+      line-height: 1.4;
+      font-variant-numeric: tabular-nums;
+    }
+    .url-preview-label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+      font-weight: 500;
+    }
+    .class-actions {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      margin-top: auto;
+    }
+    .class-actions .btn-primary {
+      width: 100%;
+    }
+    .class-secondary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .copy-feedback {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--positive);
+      min-height: 1rem;
+    }
+
+    /* Helper / summary 8th tile */
+    .utility-card {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: var(--space-lg);
+      background: var(--primary-container);
+    }
+    .band.alt .tile.utility-card {
+      background: var(--primary-container);
+    }
+    .utility-card .class-title {
+      color: var(--on-primary-container);
+    }
+    .utility-card .class-desc {
+      color: var(--on-surface);
+    }
+
+    /* Enrolment detail panel */
+    .enrolment-panel {
+      margin-top: var(--space-xl);
+      padding: var(--space-xl);
+    }
+    .enrolment-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .enrolment-panel h3 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: clamp(1.375rem, 1.15rem + 0.8vw, 1.75rem);
+      letter-spacing: var(--section-tracking);
+      line-height: 1.15;
+      margin: 0 0 var(--space-sm);
+    }
+    .enrolment-url-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-md);
+      padding: var(--space-md);
+      margin: var(--space-md) 0;
+    }
+    .enrolment-url-text {
+      font-weight: 500;
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      word-break: break-all;
+    }
+    .step-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: var(--space-md);
+    }
+    .step-item {
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: start;
+    }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: var(--rounded-full);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .step-item p {
+      margin: 0;
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      line-height: 1.5;
+    }
+    .step-item strong {
+      font-weight: 600;
+    }
+
+    /* Checklist inside enrolment panel */
+    .readiness-box {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .readiness-box h4 {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      margin: 0 0 var(--space-sm);
+      letter-spacing: var(--section-tracking);
+    }
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-sm) 0;
+      border-bottom: 1px solid var(--outline-variant);
+      cursor: pointer;
+    }
+    .check-row:last-of-type {
+      border-bottom: 0;
+    }
+    .check-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .check-row span {
+      font-size: var(--label-size);
+      line-height: 1.45;
+      color: var(--on-surface);
+    }
+
+    /* Teacher URL Customiser */
+    .config-shell {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .config-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+    .field-input {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--label-size);
+      transition: border-color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+    .field-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: var(--focus-ring-shadow);
+    }
+    .field-hint {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+    .config-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      margin-top: var(--space-xl);
+      padding-top: var(--space-lg);
+      border-top: 1px solid var(--outline-variant);
+    }
+    .config-btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .status-note {
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--positive);
+      min-height: 1.25rem;
+    }
+
+    /* Shortcuts & Word Theory Companion */
+    .companion-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table.shortcut-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--label-size);
+      font-variant-numeric: tabular-nums;
+    }
+    table.shortcut-table th {
+      text-align: left;
+      color: var(--on-surface-variant);
+      font-weight: 500;
+      padding: var(--space-sm) var(--space-md) var(--space-sm) 0;
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    table.shortcut-table td {
+      padding: var(--space-md) var(--space-md) var(--space-md) 0;
+      border-bottom: 1px solid var(--outline-variant);
+      color: var(--on-surface);
+      vertical-align: middle;
+    }
+    table.shortcut-table tr:last-child td {
+      border-bottom: 0;
+    }
+    .kbd-combo {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      white-space: nowrap;
+    }
+    kbd {
+      display: inline-block;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: 0.5rem;
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+    .band.alt .tile kbd {
+      background: var(--surface-container-low);
+    }
+
+    /* Interactive typing & line-break sandbox */
+    .sandbox-box {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .sandbox-textarea {
+      width: 100%;
+      min-height: 140px;
+      padding: var(--space-md);
+      border-radius: var(--rounded-md);
+      border: 1px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--label-size);
+      line-height: 1.6;
+      resize: vertical;
+    }
+    .sandbox-textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: var(--focus-ring-shadow);
+    }
+    .sandbox-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .mini-stat {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-md);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .mini-stat .mini-label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+    .mini-stat .mini-val {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+    .key-toast {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: var(--rounded-md);
+      padding: var(--space-sm) var(--space-md);
+      font-size: var(--label-size);
+      font-weight: 500;
+    }
+
+    /* Smart Habits & Saving reminders */
+    .habits-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-lg);
+      margin-top: var(--space-xl);
+    }
+    .habit-tile h3 {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      letter-spacing: var(--section-tracking);
+      margin: 0 0 var(--space-sm);
+    }
+    .habit-tile p, .habit-tile li {
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      line-height: 1.55;
+      margin: 0;
+    }
+    .habit-tile ul {
+      margin: 0;
+      padding-left: var(--space-lg);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    /* Footer */
+    footer {
+      padding-block: var(--space-2xl);
+      text-align: center;
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+    }
+    footer p {
+      max-width: 64ch;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(12px) scale(0.985);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Container queries for class cards */
+    @container (max-width: 240px) {
+      .class-card-top {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    /* Responsive layout shifts */
+    @media (max-width: 1024px) {
+      .classes-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .companion-grid,
+      .enrolment-grid {
+        grid-template-columns: 1fr;
+      }
+      .habits-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: 0 var(--space-md);
+      }
+      .top-nav {
+        padding: var(--space-md) var(--space-md) 0;
+      }
+      .figures-grid,
+      .classes-grid,
+      .config-grid {
+        grid-template-columns: 1fr;
+      }
+      .band {
+        padding-block: var(--space-xl);
+      }
+      .enrolment-panel {
+        padding: var(--space-lg);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="top-nav" aria-label="Primary navigation">
+      <span class="brand-mark">Grade 8 · typing.com</span>
+      <div class="nav-links">
+        <a class="nav-pill" href="#classes">Classes 8A–8G</a>
+        <a class="nav-pill" href="#teacher-setup">Link setup</a>
+        <a class="nav-pill" href="#shortcuts">Word shortcuts</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Band 1: Opening Hero -->
+    <section class="band hero-band">
+      <div class="page-grid">
+        <div class="headline-stack">
+          <span class="eyebrow">Grade 8 Digital Technology &amp; Computing · 2027</span>
+          <h1>Grade 8 typing.com Enrolment</h1>
+          <p class="lede">
+            Select your Grade 8 class below to access your class-specific typing.com sign-up link, confirm your account setup, and practise the keyboard shortcuts used across your Computing lessons.
+          </p>
+          <div class="hero-actions">
+            <a class="btn-primary" href="#classes">
+              Choose your class
+              <i data-lucide="arrow-down" width="16" height="16" aria-hidden="true"></i>
+            </a>
+            <a class="link-more" href="#teacher-setup">Configure class URLs</a>
+          </div>
+        </div>
+
+        <div class="figures-grid">
+          <div class="tile figure reveal">
+            <div class="label">Classes enrolled</div>
+            <div class="value">8A–8G</div>
+            <div class="caption">Seven dedicated Grade 8 sections</div>
+          </div>
+          <div class="tile figure reveal">
+            <div class="label">Word shortcuts</div>
+            <div class="value">13</div>
+            <div class="caption">Core Ctrl combinations to master</div>
+          </div>
+          <div class="tile figure reveal">
+            <div class="label">Practical lesson</div>
+            <div class="value">30 min</div>
+            <div class="caption">Timed typing &amp; document workflow</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 2: Grade 8A through 8G Class Directory -->
+    <section id="classes" class="band alt">
+      <div class="page-grid">
+        <div class="headline-stack">
+          <span class="eyebrow">Class directory</span>
+          <h2>Sign up for your Grade 8 class</h2>
+          <p class="lede">
+            Each class has its own sign-up link placeholder for typing.com. Click your class button to reveal the sign-up URL, copy it to your clipboard, and follow the enrolment checklist.
+          </p>
+        </div>
+
+        <div class="filter-bar" role="region" aria-label="Filter Grade 8 classes">
+          <div class="segmented-track" id="class-filter-track">
+            <button type="button" class="seg-btn is-active" data-filter="all" onclick="filterClasses('all')">All classes</button>
+            <button type="button" class="seg-btn" data-filter="8A" onclick="filterClasses('8A')">8A</button>
+            <button type="button" class="seg-btn" data-filter="8B" onclick="filterClasses('8B')">8B</button>
+            <button type="button" class="seg-btn" data-filter="8C" onclick="filterClasses('8C')">8C</button>
+            <button type="button" class="seg-btn" data-filter="8D" onclick="filterClasses('8D')">8D</button>
+            <button type="button" class="seg-btn" data-filter="8E" onclick="filterClasses('8E')">8E</button>
+            <button type="button" class="seg-btn" data-filter="8F" onclick="filterClasses('8F')">8F</button>
+            <button type="button" class="seg-btn" data-filter="8G" onclick="filterClasses('8G')">8G</button>
+          </div>
+        </div>
+
+        <div class="classes-grid" id="classes-grid">
+          <!-- Class cards rendered cleanly by JS so configured links stay in sync -->
+        </div>
+
+        <!-- Inline Enrolment Detail Panel (no external navigation or popups) -->
+        <div class="tile enrolment-panel" id="enrolment-panel" aria-live="polite">
+          <div class="enrolment-grid">
+            <div>
+              <span class="chip" id="panel-status-chip">Ready to enrol</span>
+              <h3 id="panel-heading">Select a class above to view its typing.com sign-up link</h3>
+              <p class="class-desc" id="panel-summary">
+                Click any class sign-up button (Grade 8A through Grade 8G) to load that class’s sign-up URL placeholder and enrolment instructions here.
+              </p>
+
+              <div class="enrolment-url-bar">
+                <div>
+                  <span class="url-preview-label">Class sign-up URL for typing.com</span>
+                  <span class="enrolment-url-text" id="panel-url-display">typing.com/join/grade-8a-placeholder</span>
+                </div>
+                <button type="button" class="btn-primary" id="panel-copy-btn" onclick="copySelectedClassUrl()">
+                  <i data-lucide="copy" width="16" height="16" aria-hidden="true"></i>
+                  Copy sign-up link
+                </button>
+              </div>
+              <div class="copy-feedback" id="panel-copy-feedback"></div>
+
+              <ol class="step-list">
+                <li class="step-item">
+                  <span class="step-num">1</span>
+                  <p><strong>Confirm your class section:</strong> Make sure the heading above matches your timetable class (Grade 8A through Grade 8G) before creating an account.</p>
+                </li>
+                <li class="step-item">
+                  <span class="step-num">2</span>
+                  <p><strong>Open typing.com in your browser:</strong> Copy the class sign-up URL above and paste it into a new browser tab to join the class register.</p>
+                </li>
+                <li class="step-item">
+                  <span class="step-num">3</span>
+                  <p><strong>Use consistent naming &amp; strong security:</strong> Where asked for your display name, follow your Computing format (Surname_Name) and keep your password private.</p>
+                </li>
+              </ol>
+            </div>
+
+            <div class="readiness-box">
+              <h4>Learner enrolment checklist</h4>
+              <p class="class-desc" id="checklist-class-caption">Tick off each step as you complete your setup.</p>
+              <label class="check-row">
+                <input type="checkbox" id="chk-class" onchange="toggleChecklistItem('chkClass')">
+                <span>I have confirmed my Grade 8 class (8A–8G) and copied my class sign-up link.</span>
+              </label>
+              <label class="check-row">
+                <input type="checkbox" id="chk-account" onchange="toggleChecklistItem('chkAccount')">
+                <span>I have created or signed in to my typing.com account using the class link.</span>
+              </label>
+              <label class="check-row">
+                <input type="checkbox" id="chk-password" onchange="toggleChecklistItem('chkPassword')">
+                <span>I have chosen a private password and will never share it with anyone.</span>
+              </label>
+              <label class="check-row">
+                <input type="checkbox" id="chk-shortcuts" onchange="toggleChecklistItem('chkShortcuts')">
+                <span>I have reviewed the Word keyboard shortcuts below ready for our 30-minute practical.</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 3: Teacher / Coordinator Link Placeholder Setup -->
+    <section id="teacher-setup" class="band">
+      <div class="page-grid">
+        <div class="headline-stack">
+          <span class="eyebrow">For teachers &amp; coordinators</span>
+          <h2>Customise class sign-up links</h2>
+          <p class="lede">
+            Replace any placeholder below with the exact invite link or join path generated in your typing.com teacher dashboard. Changes update the class buttons above immediately and save automatically.
+          </p>
+        </div>
+
+        <div class="config-shell tile">
+          <div class="config-grid" id="teacher-config-grid">
+            <!-- Inputs generated with always-visible labels above each field -->
+          </div>
+
+          <div class="config-actions">
+            <span class="status-note" id="config-status-note"></span>
+            <div class="config-btn-group">
+              <button type="button" class="btn-secondary" id="export-csv-btn" onclick="exportClassLinksCsv()">
+                <i data-lucide="download" width="16" height="16" aria-hidden="true"></i>
+                Export class links (.csv)
+              </button>
+              <button type="button" class="btn-secondary" id="reset-links-btn" onclick="resetClassLinks(this)">
+                Reset to placeholders
+              </button>
+              <button type="button" class="btn-primary" onclick="saveAllClassLinks()">
+                Save class links
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 4: Word Theory & Keyboard Shortcuts Companion -->
+    <section id="shortcuts" class="band alt">
+      <div class="page-grid">
+        <div class="headline-stack">
+          <span class="eyebrow">Computing skills companion</span>
+          <h2>Essential shortcuts for Word &amp; typing</h2>
+          <p class="lede">
+            Fast, accurate typing goes hand in hand with keyboard shortcuts. Review the combinations required for your Word theory test and test hard versus soft returns live.
+          </p>
+        </div>
+
+        <div class="companion-grid">
+          <div class="tile">
+            <div class="class-card-top" style="margin-bottom: var(--space-md);">
+              <h3 class="class-title">Common Ctrl shortcuts</h3>
+              <span class="class-code">1_2. Word - Theory</span>
+            </div>
+
+            <div class="segmented-track" style="margin-bottom: var(--space-md);" id="shortcut-filter-track">
+              <button type="button" class="seg-btn is-active" data-sc-cat="all" onclick="filterShortcuts('all')">All</button>
+              <button type="button" class="seg-btn" data-sc-cat="format" onclick="filterShortcuts('format')">Formatting</button>
+              <button type="button" class="seg-btn" data-sc-cat="edit" onclick="filterShortcuts('edit')">Clipboard &amp; Undo</button>
+              <button type="button" class="seg-btn" data-sc-cat="file" onclick="filterShortcuts('file')">Document &amp; File</button>
+            </div>
+
+            <div class="table-wrap">
+              <table class="shortcut-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Shortcut</th>
+                    <th scope="col">Action</th>
+                    <th scope="col">Group</th>
+                  </tr>
+                </thead>
+                <tbody id="shortcut-table-body">
+                  <!-- Populated cleanly from source data -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="tile sandbox-box">
+            <h3 class="class-title">Hard return vs soft return tester</h3>
+            <p class="class-desc">
+              Type in the box below to practise word wrap and compare pressing <kbd>Enter</kbd> (hard return — starts a new paragraph) against <kbd>Shift</kbd> + <kbd>Enter</kbd> (soft return — starts a new line inside the same paragraph).
+            </p>
+            <div class="field-group">
+              <label class="field-label" for="typing-sandbox">Practice typing area</label>
+              <textarea
+                id="typing-sandbox"
+                class="sandbox-textarea"
+                oninput="updateSandboxStats()"
+                onkeydown="handleSandboxKey(event)"
+              >Stay safe and respectful online: protect your passwords and never share them.</textarea>
+            </div>
+            <div class="key-toast" id="sandbox-key-toast">
+              Press Enter, Shift + Enter, or a Ctrl shortcut inside the box to inspect how Word handles it.
+            </div>
+            <div class="sandbox-stats">
+              <div class="mini-stat">
+                <span class="mini-label">Words typed</span>
+                <span class="mini-val" id="stat-words">12</span>
+              </div>
+              <div class="mini-stat">
+                <span class="mini-label">Characters</span>
+                <span class="mini-val" id="stat-chars">77</span>
+              </div>
+              <div class="mini-stat">
+                <span class="mini-label">Hard returns (Enter)</span>
+                <span class="mini-val" id="stat-hard">0</span>
+              </div>
+              <div class="mini-stat">
+                <span class="mini-label">Soft returns (Shift+Enter)</span>
+                <span class="mini-val" id="stat-soft">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="habits-grid">
+          <div class="tile habit-tile">
+            <h3>Smart Habits Online (2027)</h3>
+            <ul>
+              <li>Protect your passwords and never share them.</li>
+              <li>Pause before posting or forwarding.</li>
+              <li>Speak to a trusted adult if something feels wrong.</li>
+            </ul>
+          </div>
+          <div class="tile habit-tile">
+            <h3>Word Task 1 naming rule</h3>
+            <p>
+              Save documents straight away via the File tab using <strong>Save As</strong> (This PC/Documents or OneDrive) in the format <strong>WordTask1_Surname_Name.docx</strong>, and press <strong>Ctrl + S</strong> regularly.
+            </p>
+          </div>
+          <div class="tile habit-tile">
+            <h3>Check the Status bar</h3>
+            <p>
+              Before submitting to your assessment server, check the Status bar at the bottom left to confirm your work fits cleanly on 1 page and review your word count.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="page-grid">
+      <p>
+        Grade 8 Digital Technology &amp; Computing · Written in English (United Kingdom). Keyboard shortcuts, hard/soft return rules, document-saving steps, and online safety reminders are sourced from “1_2. Word - Theory.docx”. Class buttons provide configurable sign-up URL placeholders for typing.com.
+      </p>
+    </div>
+  </footer>
+
+  <api-shim></api-shim>
+  <script>
+    const GRADE_CLASSES = [
+      { id: `8A`, label: `Grade 8A`, section: `Section A`, defaultUrl: `typing.com/join/grade-8a-placeholder`, note: `Class-specific typing.com enrolment portal for Grade 8A learners.` },
+      { id: `8B`, label: `Grade 8B`, section: `Section B`, defaultUrl: `typing.com/join/grade-8b-placeholder`, note: `Class-specific typing.com enrolment portal for Grade 8B learners.` },
+      { id: `8C`, label: `Grade 8C`, section: `Section C`, defaultUrl: `typing.com/join/grade-8c-placeholder`, note: `Class-specific typing.com enrolment portal for Grade 8C learners.` },
+      { id: `8D`, label: `Grade 8D`, section: `Section D`, defaultUrl: `typing.com/join/grade-8d-placeholder`, note: `Class-specific typing.com enrolment portal for Grade 8D learners.` },
+      { id: `8E`, label: `Grade 8E`, section: `Section E`, defaultUrl: `typing.com/join/grade-8e-placeholder`, note: `Class-specific typing.com enrolment portal for Grade 8E learners.` },
+      { id: `8F`, label: `Grade 8F`, section: `Section F`, defaultUrl: `typing.com/join/grade-8f-placeholder`, note: `Class-specific typing.com enrolment portal for Grade 8F learners.` },
+      { id: `8G`, label: `Grade 8G`, section: `Section G`, defaultUrl: `typing.com/join/grade-8g-placeholder`, note: `Class-specific typing.com enrolment portal for Grade 8G learners.` }
+    ];
+
+    const WORD_SHORTCUTS = [
+      { keys: [`Ctrl`, `B`], action: `Bold`, category: `format`, groupLabel: `Formatting` },
+      { keys: [`Ctrl`, `I`], action: `Italic`, category: `format`, groupLabel: `Formatting` },
+      { keys: [`Ctrl`, `U`], action: `Underline`, category: `format`, groupLabel: `Formatting` },
+      { keys: [`Ctrl`, `Z`], action: `Undo`, category: `edit`, groupLabel: `Clipboard & Undo` },
+      { keys: [`Ctrl`, `Y`], action: `Redo`, category: `edit`, groupLabel: `Clipboard & Undo` },
+      { keys: [`Ctrl`, `C`], action: `Copy`, category: `edit`, groupLabel: `Clipboard & Undo` },
+      { keys: [`Ctrl`, `X`], action: `Cut`, category: `edit`, groupLabel: `Clipboard & Undo` },
+      { keys: [`Ctrl`, `V`], action: `Paste`, category: `edit`, groupLabel: `Clipboard & Undo` },
+      { keys: [`Ctrl`, `A`], action: `Select all`, category: `edit`, groupLabel: `Clipboard & Undo` },
+      { keys: [`Ctrl`, `Enter`], action: `Page break / new page`, category: `file`, groupLabel: `Document & File` },
+      { keys: [`Ctrl`, `P`], action: `Print`, category: `file`, groupLabel: `Document & File` },
+      { keys: [`Ctrl`, `S`], action: `Save`, category: `file`, groupLabel: `Document & File` },
+      { keys: [`Ctrl`, `N`], action: `New document`, category: `file`, groupLabel: `Document & File` }
+    ];
+
+    let appState = {
+      selectedClass: `8A`,
+      activeFilter: `all`,
+      shortcutFilter: `all`,
+      customUrls: {},
+      checklist: {
+        chkClass: false,
+        chkAccount: false,
+        chkPassword: false,
+        chkShortcuts: false
+      },
+      sandboxHardReturns: 0,
+      sandboxSoftReturns: 0
+    };
+
+    function getEffectiveUrl(classId) {
+      const custom = appState.customUrls && appState.customUrls[classId];
+      if (custom && custom.trim().length > 0) {
+        return custom.trim();
+      }
+      const match = GRADE_CLASSES.find(function (item) { return item.id === classId; });
+      return match ? match.defaultUrl : ``;
+    }
+
+    function isCustomUrl(classId) {
+      const custom = appState.customUrls && appState.customUrls[classId];
+      return Boolean(custom && custom.trim().length > 0 && custom.trim() !== getDefaultUrl(classId));
+    }
+
+    function getDefaultUrl(classId) {
+      const match = GRADE_CLASSES.find(function (item) { return item.id === classId; });
+      return match ? match.defaultUrl : ``;
+    }
+
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (err) {
+          /* Ignore persistence errors in standalone preview */
+        }
+      }
+    }
+
+    function renderClassCards() {
+      const grid = document.getElementById(`classes-grid`);
+      if (!grid) return;
+
+      const visibleClasses = appState.activeFilter === `all`
+        ? GRADE_CLASSES
+        : GRADE_CLASSES.filter(function (c) { return c.id === appState.activeFilter; });
+
+      let html = ``;
+      visibleClasses.forEach(function (cls) {
+        const urlVal = getEffectiveUrl(cls.id);
+        const configured = isCustomUrl(cls.id);
+        const isSelected = appState.selectedClass === cls.id;
+        const chipClass = configured ? `chip is-ready` : `chip`;
+        const chipText = configured ? `Class link set` : `URL placeholder`;
+        const cardClass = isSelected ? `tile class-card is-selected` : `tile class-card`;
+
+        html += `
+          <div class="class-wrapper">
+            <article class="${cardClass}" id="card-${cls.id}">
+              <div>
+                <div class="class-card-top">
+                  <span class="class-code">${cls.section}</span>
+                  <span class="${chipClass}">${chipText}</span>
+                </div>
+                <h3 class="class-title" style="margin-top: var(--space-sm);">${cls.label}</h3>
+                <p class="class-desc" style="margin-top: var(--space-xs);">${cls.note}</p>
+              </div>
+
+              <div class="url-preview-box">
+                <span class="url-preview-label">typing.com sign-up URL</span>
+                <span id="card-url-${cls.id}">${escapeHtml(urlVal)}</span>
+              </div>
+
+              <div class="class-actions">
+                <button
+                  type="button"
+                  class="btn-primary"
+                  data-class="${cls.id}"
+                  data-signup-url="${escapeAttr(urlVal)}"
+                  onclick="selectClass('${cls.id}')"
+                >
+                  Sign up for ${cls.label}
+                </button>
+                <div class="class-secondary-row">
+                  <button type="button" class="link-more" onclick="copyClassUrl('${cls.id}')">Copy link</button>
+                  <span class="copy-feedback" id="copy-msg-${cls.id}"></span>
+                </div>
+              </div>
+            </article>
+          </div>
+        `;
+      });
+
+      if (appState.activeFilter === `all`) {
+        html += `
+          <div class="class-wrapper">
+            <aside class="tile utility-card" aria-label="Teacher link setup summary">
+              <div>
+                <div class="class-card-top">
+                  <span class="class-code">8A–8G Ready</span>
+                  <span class="chip">Teacher tools</span>
+                </div>
+                <h3 class="class-title" style="margin-top: var(--space-sm);">Need to update links?</h3>
+                <p class="class-desc" style="margin-top: var(--space-xs);">
+                  Teachers can replace any typing.com placeholder URL below or export all seven class links as a CSV sheet.
+                </p>
+              </div>
+              <div class="class-actions">
+                <a class="btn-primary" href="#teacher-setup">Edit class URLs</a>
+                <div class="class-secondary-row">
+                  <button type="button" class="link-more" onclick="exportClassLinksCsv()">Export CSV</button>
+                  <span class="copy-feedback"></span>
+                </div>
+              </div>
+            </aside>
+          </div>
+        `;
+      }
+
+      grid.innerHTML = html;
+      refreshIcons();
+    }
+
+    function renderEnrolmentPanel() {
+      const cls = GRADE_CLASSES.find(function (c) { return c.id === appState.selectedClass; }) || GRADE_CLASSES[0];
+      const urlVal = getEffectiveUrl(cls.id);
+      const configured = isCustomUrl(cls.id);
+
+      const chip = document.getElementById(`panel-status-chip`);
+      const heading = document.getElementById(`panel-heading`);
+      const summary = document.getElementById(`panel-summary`);
+      const urlDisplay = document.getElementById(`panel-url-display`);
+      const caption = document.getElementById(`checklist-class-caption`);
+
+      if (chip) {
+        chip.textContent = configured ? `${cls.label} · Custom link active` : `${cls.label} · Placeholder link`;
+        chip.className = configured ? `chip is-ready` : `chip`;
+      }
+      if (heading) heading.textContent = `Enrol in ${cls.label} on typing.com`;
+      if (summary) {
+        summary.textContent = configured
+          ? `Your teacher has configured the typing.com invite link for ${cls.label}. Copy the URL below and open it in your browser to join the class.`
+          : `This button currently holds the ${cls.label} URL placeholder. Once your teacher adds the live typing.com invite link below, it will appear here automatically.`;
+      }
+      if (urlDisplay) urlDisplay.textContent = urlVal;
+      if (caption) caption.textContent = `Track your ${cls.label} setup progress below.`;
+
+      const checkIds = [
+        { dom: `chk-class`, key: `chkClass` },
+        { dom: `chk-account`, key: `chkAccount` },
+        { dom: `chk-password`, key: `chkPassword` },
+        { dom: `chk-shortcuts`, key: `chkShortcuts` }
+      ];
+      checkIds.forEach(function (item) {
+        const el = document.getElementById(item.dom);
+        if (el) el.checked = Boolean(appState.checklist && appState.checklist[item.key]);
+      });
+    }
+
+    function renderTeacherInputs() {
+      const container = document.getElementById(`teacher-config-grid`);
+      if (!container) return;
+
+      let html = ``;
+      GRADE_CLASSES.forEach(function (cls) {
+        const currentVal = (appState.customUrls && appState.customUrls[cls.id]) ? appState.customUrls[cls.id] : ``;
+        html += `
+          <div class="field-group">
+            <label class="field-label" for="input-url-${cls.id}">${cls.label} typing.com sign-up URL</label>
+            <input
+              type="text"
+              class="field-input"
+              id="input-url-${cls.id}"
+              value="${escapeAttr(currentVal)}"
+              placeholder="${escapeAttr(cls.defaultUrl)}"
+              oninput="handleUrlInput('${cls.id}', this.value)"
+            >
+            <span class="field-hint">Default placeholder: ${escapeHtml(cls.defaultUrl)}</span>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function renderShortcutsTable() {
+      const tbody = document.getElementById(`shortcut-table-body`);
+      if (!tbody) return;
+
+      const list = appState.shortcutFilter === `all`
+        ? WORD_SHORTCUTS
+        : WORD_SHORTCUTS.filter(function (s) { return s.category === appState.shortcutFilter; });
+
+      let html = ``;
+      list.forEach(function (sc) {
+        const keyHtml = sc.keys.map(function (k) { return `<kbd>${escapeHtml(k)}</kbd>`; }).join(` + `);
+        html += `
+          <tr>
+            <td><span class="kbd-combo">${keyHtml}</span></td>
+            <td><strong>${escapeHtml(sc.action)}</strong></td>
+            <td>${escapeHtml(sc.groupLabel)}</td>
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML = html;
+    }
+
+    function filterClasses(filterId) {
+      appState.activeFilter = filterId;
+      const track = document.getElementById(`class-filter-track`);
+      if (track) {
+        const buttons = track.querySelectorAll(`.seg-btn`);
+        buttons.forEach(function (btn) {
+          if (btn.getAttribute(`data-filter`) === filterId) {
+            btn.classList.add(`is-active`);
+          } else {
+            btn.classList.remove(`is-active`);
+          }
+        });
+      }
+      if (filterId !== `all`) {
+        appState.selectedClass = filterId;
+        renderEnrolmentPanel();
+      }
+      renderClassCards();
+      persistState();
+    }
+
+    function selectClass(classId) {
+      appState.selectedClass = classId;
+      renderClassCards();
+      renderEnrolmentPanel();
+      const panel = document.getElementById(`enrolment-panel`);
+      if (panel) {
+        panel.scrollIntoView({ behavior: `smooth`, block: `nearest` });
+      }
+      persistState();
+    }
+
+    function copyTextToClipboard(text, callback) {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === `function`) {
+        navigator.clipboard.writeText(text).then(function () {
+          callback(true);
+        }).catch(function () {
+          fallbackCopy(text, callback);
+        });
+      } else {
+        fallbackCopy(text, callback);
+      }
+    }
+
+    function fallbackCopy(text, callback) {
+      const ta = document.createElement(`textarea`);
+      ta.value = text;
+      ta.setAttribute(`readonly`, `true`);
+      ta.style.position = `fixed`;
+      ta.style.opacity = `0`;
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try {
+        ok = document.execCommand(`copy`);
+      } catch (e) {
+        ok = false;
+      }
+      document.body.removeChild(ta);
+      callback(ok);
+    }
+
+    function copyClassUrl(classId) {
+      const urlVal = getEffectiveUrl(classId);
+      copyTextToClipboard(urlVal, function (ok) {
+        const msgEl = document.getElementById(`copy-msg-${classId}`);
+        if (msgEl) {
+          msgEl.textContent = ok ? `Copied!` : `Select and copy URL`;
+          setTimeout(function () {
+            if (msgEl) msgEl.textContent = ``;
+          }, 2200);
+        }
+      });
+    }
+
+    function copySelectedClassUrl() {
+      const urlVal = getEffectiveUrl(appState.selectedClass);
+      copyTextToClipboard(urlVal, function (ok) {
+        const feedback = document.getElementById(`panel-copy-feedback`);
+        if (feedback) {
+          feedback.textContent = ok
+            ? `Copied ${appState.selectedClass} link (${urlVal}) to your clipboard.`
+            : `Copy the link directly from the box above.`;
+          setTimeout(function () {
+            if (feedback) feedback.textContent = ``;
+          }, 3000);
+        }
+      });
+    }
+
+    function toggleChecklistItem(key) {
+      const map = {
+        chkClass: `chk-class`,
+        chkAccount: `chk-account`,
+        chkPassword: `chk-password`,
+        chkShortcuts: `chk-shortcuts`
+      };
+      const el = document.getElementById(map[key]);
+      if (!el) return;
+      if (!appState.checklist) appState.checklist = {};
+      appState.checklist[key] = el.checked;
+      persistState();
+    }
+
+    function sanitiseUrlInput(raw) {
+      return raw.replace(/^https?:\/\//i, ``).trim();
+    }
+
+    function handleUrlInput(classId, value) {
+      if (!appState.customUrls) appState.customUrls = {};
+      const cleaned = sanitiseUrlInput(value);
+      if (cleaned.length === 0) {
+        delete appState.customUrls[classId];
+      } else {
+        appState.customUrls[classId] = cleaned;
+      }
+      renderClassCards();
+      if (appState.selectedClass === classId) {
+        renderEnrolmentPanel();
+      }
+      const note = document.getElementById(`config-status-note`);
+      if (note) note.textContent = `Unsaved draft updated live — click Save class links to confirm.`;
+    }
+
+    function saveAllClassLinks() {
+      GRADE_CLASSES.forEach(function (cls) {
+        const input = document.getElementById(`input-url-${cls.id}`);
+        if (input) {
+          const cleaned = sanitiseUrlInput(input.value);
+          input.value = cleaned;
+          if (cleaned.length > 0) {
+            appState.customUrls[cls.id] = cleaned;
+          } else {
+            delete appState.customUrls[cls.id];
+          }
+        }
+      });
+      renderClassCards();
+      renderEnrolmentPanel();
+      persistState();
+      const note = document.getElementById(`config-status-note`);
+      if (note) note.textContent = `All Grade 8A–8G sign-up links saved.`;
+    }
+
+    function resetClassLinks(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Click again to confirm reset`;
+        setTimeout(function () {
+          if (btn && btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Reset to placeholders`;
+          }
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Reset to placeholders`;
+      appState.customUrls = {};
+      renderTeacherInputs();
+      renderClassCards();
+      renderEnrolmentPanel();
+      persistState();
+      const note = document.getElementById(`config-status-note`);
+      if (note) note.textContent = `All classes restored to default placeholders.`;
+    }
+
+    function exportClassLinksCsv() {
+      const rows = [`Class,Section,Status,typing.com Sign-up URL`];
+      GRADE_CLASSES.forEach(function (cls) {
+        const urlVal = getEffectiveUrl(cls.id);
+        const status = isCustomUrl(cls.id) ? `Configured` : `Placeholder`;
+        rows.push(`"${cls.label}","${cls.section}","${status}","${urlVal.replace(/"/g, `""`)}"`);
+      });
+      const csvContent = rows.join(`\n`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: csvContent,
+          contentType: `text/csv`,
+          encoding: `UTF-8`,
+          filename: `grade8_typing_class_links.csv`
+        });
+      }
+      const note = document.getElementById(`config-status-note`);
+      if (note) note.textContent = `Exported grade8_typing_class_links.csv.`;
+    }
+
+    function filterShortcuts(cat) {
+      appState.shortcutFilter = cat;
+      const track = document.getElementById(`shortcut-filter-track`);
+      if (track) {
+        const btns = track.querySelectorAll(`.seg-btn`);
+        btns.forEach(function (btn) {
+          if (btn.getAttribute(`data-sc-cat`) === cat) {
+            btn.classList.add(`is-active`);
+          } else {
+            btn.classList.remove(`is-active`);
+          }
+        });
+      }
+      renderShortcutsTable();
+      persistState();
+    }
+
+    function handleSandboxKey(e) {
+      const toast = document.getElementById(`sandbox-key-toast`);
+      if (!toast) return;
+
+      if (e.key === `Enter`) {
+        if (e.shiftKey) {
+          appState.sandboxSoftReturns += 1;
+          toast.textContent = `Soft return detected (Shift + Enter): starts a new line inside the same paragraph.`;
+        } else {
+          appState.sandboxHardReturns += 1;
+          toast.textContent = `Hard return detected (Enter): ends the current paragraph and starts a new paragraph.`;
+        }
+        updateReturnCounters();
+        return;
+      }
+
+      if (e.ctrlKey || e.metaKey) {
+        const keyUpper = e.key.toUpperCase();
+        const found = WORD_SHORTCUTS.find(function (s) {
+          return s.keys[1] && s.keys[1].toUpperCase() === keyUpper;
+        });
+        if (found) {
+          toast.textContent = `Shortcut recognised: Ctrl + ${keyUpper} performs "${found.action}" in Microsoft Word.`;
+        }
+      }
+    }
+
+    function updateReturnCounters() {
+      const hardEl = document.getElementById(`stat-hard`);
+      const softEl = document.getElementById(`stat-soft`);
+      if (hardEl) hardEl.textContent = String(appState.sandboxHardReturns);
+      if (softEl) softEl.textContent = String(appState.sandboxSoftReturns);
+    }
+
+    function updateSandboxStats() {
+      const ta = document.getElementById(`typing-sandbox`);
+      if (!ta) return;
+      const text = ta.value;
+      const trimmed = text.trim();
+      const words = trimmed.length === 0 ? 0 : trimmed.split(/\s+/).length;
+      const chars = text.length;
+
+      const wordsEl = document.getElementById(`stat-words`);
+      const charsEl = document.getElementById(`stat-chars`);
+      if (wordsEl) wordsEl.textContent = String(words);
+      if (charsEl) charsEl.textContent = String(chars);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function setupRevealObserver() {
+      const items = document.querySelectorAll(`.reveal`);
+      if (!(`IntersectionObserver` in window)) {
+        items.forEach(function (el) { el.classList.add(`is-visible`); });
+        return;
+      }
+      const observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add(`is-visible`);
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1 });
+
+      items.forEach(function (el, idx) {
+        el.style.transitionDelay = `${Math.min(idx * 60, 240)}ms`;
+        observer.observe(el);
+      });
+    }
+
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (saved.selectedClass) appState.selectedClass = saved.selectedClass;
+            if (saved.activeFilter) appState.activeFilter = saved.activeFilter;
+            if (saved.shortcutFilter) appState.shortcutFilter = saved.shortcutFilter;
+            if (saved.customUrls && typeof saved.customUrls === `object`) {
+              appState.customUrls = saved.customUrls;
+            }
+            if (saved.checklist && typeof saved.checklist === `object`) {
+              appState.checklist = saved.checklist;
+            }
+          }
+        } catch (err) {
+          /* Fall back to default state */
+        }
+      }
+
+      renderTeacherInputs();
+      filterClasses(appState.activeFilter);
+      renderEnrolmentPanel();
+      filterShortcuts(appState.shortcutFilter);
+      updateSandboxStats();
+      updateReturnCounters();
+      setupRevealObserver();
+      refreshIcons();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
