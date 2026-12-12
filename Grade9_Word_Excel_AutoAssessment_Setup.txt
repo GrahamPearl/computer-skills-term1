@@ -1,0 +1,9 @@
+
+# Install the required libraries
+pip install python-docx openpyxl
+
+# Put all learner answer documents into:
+# Learner_Submissions/
+
+# Execute the marking script
+python mark_submissions.py Learner_Submissions
