@@ -1,0 +1,124 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 2173 >>
+stream
+BT
+50 745 Td
+/F2 16 Tf
+(TypeCraft LAN - Ubuntu 24.04 Server Setup Guide) Tj
+0 -16 Td
+/F1 10.5 Tf
+(Architecture: Apache 2.4 reverse proxy -> systemd Python backend \(127.0.0.1:8080\)) Tj
+0 -16 Td
+/F1 10.5 Tf
+() Tj
+0 -20 Td
+/F2 12 Tf
+(1. Project Directories & Permissions) Tj
+0 -16 Td
+/F1 10.5 Tf
+(Place application files in /opt/typecraft_lan and grant www-data ownership for data/) Tj
+0 -16 Td
+/F1 10.5 Tf
+(and wallpapers/.) Tj
+0 -15 Td
+/F3 9.5 Tf
+($ sudo mkdir -p /opt/typecraft_lan/data /opt/typecraft_lan/wallpapers /opt/typecraft_lan/avatars) Tj
+0 -15 Td
+/F3 9.5 Tf
+($ sudo chown -R www-data:www-data /opt/typecraft_lan) Tj
+0 -15 Td
+/F3 9.5 Tf
+($ ls -ld /opt/typecraft_lan /opt/typecraft_lan/data /opt/typecraft_lan/wallpapers) Tj
+0 -16 Td
+/F1 10.5 Tf
+() Tj
+0 -20 Td
+/F2 12 Tf
+(2. systemd Service for lan_server.py) Tj
+0 -16 Td
+/F1 10.5 Tf
+(Create /etc/systemd/system/typecraft-lan.service with Restart=always and) Tj
+0 -16 Td
+/F1 10.5 Tf
+(User=www-data.) Tj
+0 -15 Td
+/F3 9.5 Tf
+($ sudo systemctl daemon-reload && sudo systemctl enable --now typecraft-lan.service) Tj
+0 -15 Td
+/F3 9.5 Tf
+($ systemctl status typecraft-lan.service --no-pager) Tj
+0 -15 Td
+/F3 9.5 Tf
+($ curl -I http://127.0.0.1:8080/) Tj
+0 -16 Td
+/F1 10.5 Tf
+() Tj
+0 -20 Td
+/F2 12 Tf
+(3. Apache Reverse Proxy Configuration) Tj
+0 -16 Td
+/F1 10.5 Tf
+(Enable proxy, proxy_http, and headers; map /VirtualHost *:80 to) Tj
+0 -16 Td
+/F1 10.5 Tf
+(http://127.0.0.1:8080/.) Tj
+0 -15 Td
+/F3 9.5 Tf
+($ sudo a2enmod proxy proxy_http headers) Tj
+0 -15 Td
+/F3 9.5 Tf
+($ sudo a2dissite 000-default.conf && sudo a2ensite typecraft-lan.conf) Tj
+0 -15 Td
+/F3 9.5 Tf
+($ sudo apache2ctl configtest && sudo systemctl reload apache2) Tj
+0 -16 Td
+/F1 10.5 Tf
+() Tj
+0 -20 Td
+/F2 12 Tf
+(4. Firewall & LAN Verification) Tj
+0 -16 Td
+/F1 10.5 Tf
+(Allow TCP port 80 from your LAN subnet only, then verify from a Windows lab) Tj
+0 -16 Td
+/F1 10.5 Tf
+(workstation.) Tj
+0 -15 Td
+/F3 9.5 Tf
+($ sudo ufw allow from 192.168.1.0/24 to any port 80 proto tcp) Tj
+0 -15 Td
+/F3 9.5 Tf
+($ sudo ufw enable) Tj
+0 -15 Td
+/F3 9.5 Tf
+($ ip -4 addr show scope global | awk '/inet / {print $2}') Tj
+0 -217 Td /F1 9 Tf (Page 1 of 1 - TypeCraft LAN) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000261 00000 n 
+0000002486 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+2554
+%%EOF

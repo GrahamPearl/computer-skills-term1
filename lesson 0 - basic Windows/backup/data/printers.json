@@ -1,0 +1,8 @@
+{
+  "devices": [
+    { "id": "hp_laser_room12", "name": "HP LaserJet Pro M404 (Room 12)", "type": "printer", "status": "Ready" },
+    { "id": "epson_color_staff", "name": "Epson EcoTank L3250 (Admin)", "type": "printer", "status": "Ready" },
+    { "id": "brother_mono_lib", "name": "Brother HL-L2370DW (Library)", "type": "printer", "status": "Ready" },
+    { "id": "ms_pdf", "name": "Microsoft Print to PDF", "type": "pdf", "status": "Ready" }
+  ]
+}

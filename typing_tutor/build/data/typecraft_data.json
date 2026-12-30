@@ -1,0 +1,68 @@
+{
+  "teacherPin": "1234",
+  "classes": [
+    "7A",
+    "7B"
+  ],
+  "lessons": [
+    {
+      "id": "act-1",
+      "title": "Home Row Warmup",
+      "category": "Warm-up",
+      "difficulty": "Beginner",
+      "defaultDuration": 60,
+      "text": "asdf jkl; asdf jkl; dad fad lad sad ask fall flask all half glass shall. A sad lad had a small flask. Ask dad for a glass of cold water. Keep your eyes on the screen and your fingers resting gently on the home row keys."
+    },
+    {
+      "id": "act-2",
+      "title": "South African Wildlife Facts",
+      "category": "Narrative",
+      "difficulty": "Intermediate",
+      "defaultDuration": 180,
+      "text": "South Africa is home to extraordinary wildlife, including the Big Five: lion, leopard, rhinoceros, elephant, and Cape buffalo. Across the savanna of Kruger National Park, giraffes browse the tops of acacia trees while zebras graze in large herds. Along the coast, African penguins nest on sunny beaches near Cape Town. Protecting these diverse ecosystems helps preserve nature for future generations."
+    },
+    {
+      "id": "act-3",
+      "title": "Digital Citizenship",
+      "category": "Technical",
+      "difficulty": "Beginner",
+      "defaultDuration": 180,
+      "text": "Being a responsible digital citizen means treating others with respect online just as you do in the classroom. Always protect your personal information by using strong passwords and never sharing them with strangers. Think carefully before you post messages or photos, because digital footprints can last a long time. If you see something unkind online, tell a trusted teacher or parent."
+    },
+    {
+      "id": "act-4",
+      "title": "Speed & Punctuation Challenge",
+      "category": "Speed Drill",
+      "difficulty": "Advanced",
+      "defaultDuration": 300,
+      "text": "Quick brown foxes jump over lazy dogs! In 2026, accurate keyboarding remains an essential skill for school projects, coding, and communication. Can you keep your accuracy above 95% while typing numbers like 10, 25, and 100? Remember: pause briefly for commas, maintain posture, and stay relaxed."
+    }
+  ],
+  "students": [
+    {
+      "id": "stu-1798527615698",
+      "name": "Pearl Graham",
+      "adminNo": "0001",
+      "className": "7A",
+      "pin": "4448",
+      "avatar": "/avatars/avatar_04.svg"
+    },
+    {
+      "id": "stu-1798542946985",
+      "name": "Pearl Hugh",
+      "adminNo": "0002",
+      "className": "7A",
+      "pin": "1010",
+      "avatar": "/avatars/avatar_15.svg"
+    }
+  ],
+  "results": [],
+  "forcedSession": {
+    "active": false
+  },
+  "wallpaper": "/wallpapers/focus_studio.svg",
+  "benchmarks": {
+    "targetWpm": 25,
+    "targetAcc": 92
+  }
+}

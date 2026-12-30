@@ -1,0 +1,2792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TypeCraft LAN — Offline School Typing Tutor</title>
+  <style>
+    /* =====================================================================
+       100% OFFLINE DESIGN SYSTEM (Zero External Dependencies / No CDNs)
+       ===================================================================== */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-muted: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-light: #dbeafe;
+      --primary-text: #1e40af;
+
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --success-text: #15803d;
+
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --danger-text: #b91c1c;
+
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --warning-text: #b45309;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --radius-full: 9999px;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.14);
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Typography helpers */
+    h1, h2, h3, h4 {
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .text-sm { font-size: 0.875rem; }
+    .text-xs { font-size: 0.75rem; }
+    .text-muted { color: var(--text-muted); }
+    .font-mono { font-family: var(--font-mono); }
+
+    /* Layout */
+    .app-header {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-light);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--text-primary);
+      text-decoration: none;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #2563eb, #1e40af);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 1.05rem;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+    }
+
+    .brand-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.15rem 0.45rem;
+      border-radius: var(--radius-full);
+      background: var(--success-bg);
+      color: var(--success-text);
+      margin-left: 0.2rem;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 0.35rem;
+      background: var(--bg-subtle);
+      padding: 0.25rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+    }
+
+    .nav-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 0.5rem 0.95rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      color: var(--text-primary);
+      background: var(--bg-muted);
+    }
+
+    .nav-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28);
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+    }
+
+    .view-section {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card + .card {
+      margin-top: 1.25rem;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      appearance: none;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 0.55rem 1rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--bg-subtle);
+      border-color: var(--text-muted);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: #b91c1c;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #ffffff;
+    }
+    .btn-success:hover:not(:disabled) {
+      background: #15803d;
+    }
+
+    .btn-sm {
+      padding: 0.35rem 0.65rem;
+      font-size: 0.78rem;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      margin-bottom: 0.3rem;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      background: var(--bg-surface);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+
+    textarea.form-control {
+      min-height: 100px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    /* Setup Bar */
+    .setup-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1rem;
+      align-items: end;
+    }
+
+    .duration-pills {
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    .duration-pill {
+      flex: 1;
+      text-align: center;
+      padding: 0.52rem 0.5rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .duration-pill:hover {
+      background: var(--bg-subtle);
+    }
+
+    .duration-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Live Stats Strip */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 0.75rem;
+      margin: 1.15rem 0;
+    }
+
+    .stat-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 0.8rem 1rem;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      margin-top: 0.15rem;
+      color: var(--text-primary);
+    }
+
+    .stat-value.primary { color: var(--primary); }
+    .stat-value.success { color: var(--success); }
+    .stat-value.danger { color: var(--danger); }
+    .stat-value.warning { color: var(--warning); }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-muted);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+      margin-bottom: 1rem;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), #3b82f6);
+      transition: width 0.15s ease;
+    }
+
+    /* Typing Arena Box */
+    .typing-wrapper {
+      position: relative;
+      background: var(--bg-surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      cursor: text;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      min-height: 210px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .typing-wrapper:focus-within,
+    .typing-wrapper.focused {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px var(--primary-light);
+    }
+
+    .typing-text-display {
+      font-family: var(--font-mono);
+      font-size: 1.38rem;
+      line-height: 1.95;
+      letter-spacing: 0.015em;
+      user-select: none;
+      word-wrap: break-word;
+      white-space: pre-wrap;
+      color: var(--text-muted);
+    }
+
+    .char {
+      border-radius: 3px;
+      transition: background-color 0.08s, color 0.08s;
+      position: relative;
+    }
+
+    .char.correct {
+      color: var(--success-text);
+      background-color: rgba(220, 252, 231, 0.55);
+    }
+
+    .char.incorrect {
+      color: var(--danger-text);
+      background-color: var(--danger-bg);
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+    }
+
+    .char.current {
+      background-color: var(--primary);
+      color: #ffffff;
+      border-radius: 3px;
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+
+    .hidden-typing-input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+      pointer-events: none;
+    }
+
+    .arena-hint {
+      margin-top: 1.15rem;
+      padding-top: 0.85rem;
+      border-top: 1px dashed var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* On-Screen Mini Keyboard Hint */
+    .keyboard-card {
+      margin-top: 1rem;
+      padding: 1rem;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      display: none;
+    }
+
+    .keyboard-card.visible {
+      display: block;
+    }
+
+    .kb-row {
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+      margin-bottom: 5px;
+    }
+
+    .kb-key {
+      min-width: 34px;
+      height: 34px;
+      padding: 0 6px;
+      border-radius: 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-bottom-width: 3px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      transition: all 0.1s;
+    }
+
+    .kb-key.space {
+      min-width: 220px;
+    }
+
+    .kb-key.wide {
+      min-width: 62px;
+    }
+
+    .kb-key.active-next {
+      background: var(--primary);
+      border-color: var(--primary-hover);
+      color: #ffffff;
+      transform: translateY(1px);
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    th, td {
+      padding: 0.7rem 0.85rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border-light);
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    th:hover {
+      background: var(--bg-muted);
+    }
+
+    tr:hover td {
+      background: var(--bg-subtle);
+    }
+
+    /* Badges & Medals */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.18rem 0.55rem;
+      border-radius: var(--radius-full);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .badge-blue { background: var(--primary-light); color: var(--primary-text); }
+    .badge-green { background: var(--success-bg); color: var(--success-text); }
+    .badge-amber { background: var(--warning-bg); color: var(--warning-text); }
+    .badge-red { background: var(--danger-bg); color: var(--danger-text); }
+    .badge-gray { background: var(--bg-muted); color: var(--text-secondary); }
+
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-weight: 800;
+      font-size: 0.8rem;
+    }
+    .rank-1 { background: #fef08a; color: #854d0e; border: 1px solid #facc15; }
+    .rank-2 { background: #e2e8f0; color: #334155; border: 1px solid #94a3b8; }
+    .rank-3 { background: #fed7aa; color: #9a3412; border: 1px solid #fb923c; }
+    .rank-other { background: transparent; color: var(--text-muted); }
+
+    /* Sub-tabs inside Teacher Portal */
+    .sub-tabs {
+      display: flex;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border-light);
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .sub-tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 0.65rem 1rem;
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+    }
+
+    .sub-tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    .teacher-panel { display: none; }
+    .teacher-panel.active { display: block; }
+
+    /* Auth / Login Strip in Arena */
+    .auth-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-md);
+      background: var(--success-bg);
+      border: 1px solid #86efac;
+      color: var(--success-text);
+      margin-bottom: 1rem;
+    }
+
+    .auth-banner.signed-out {
+      background: var(--warning-bg);
+      border-color: #fcd34d;
+      color: var(--warning-text);
+    }
+
+    .editor-preview {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      line-height: 1.75;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+      min-height: 76px;
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .pin-cell {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+    }
+
+    /* Grid utilities */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .flex-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .flex-gap {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.18s ease;
+    }
+
+    .modal {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      max-width: 540px;
+      width: 100%;
+      padding: 1.75rem;
+      box-shadow: var(--shadow-lg);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      text-align: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .result-item {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 0.85rem;
+      text-align: center;
+    }
+
+    .result-item .val {
+      font-size: 1.5rem;
+      font-weight: 800;
+      font-family: var(--font-mono);
+    }
+
+    /* Toast notification */
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background: var(--text-primary);
+      color: #ffffff;
+      padding: 0.7rem 1.15rem;
+      border-radius: var(--radius-md);
+      font-size: 0.875rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Toggle Switch */
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      user-select: none;
+    }
+
+    @media (max-width: 640px) {
+      .typing-text-display { font-size: 1.12rem; line-height: 1.8; }
+      .kb-key { min-width: 24px; height: 28px; font-size: 0.65rem; }
+      .kb-key.space { min-width: 140px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">T</div>
+        <div>
+          TypeCraft <span style="color: var(--primary);">LAN</span>
+          <span class="brand-badge" id="lanStatusBadge">Offline Ready</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Main Navigation">
+        <button class="nav-btn active" data-view="arenaView" onclick="switchView('arenaView')">
+          ⌨️ Typing Arena
+        </button>
+        <button class="nav-btn" data-view="leaderboardView" onclick="switchView('leaderboardView')">
+          🏆 Leaderboard
+        </button>
+        <button class="nav-btn" data-view="teacherView" onclick="handleTeacherTabClick()">
+          👩‍🏫 Teacher Portal
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ===================================================================
+         1. STUDENT TYPING ARENA (DEFAULT VIEW)
+         =================================================================== -->
+    <section id="arenaView" class="view-section active">
+      <!-- Forced Live Session Banner (shown when teacher starts a synchronized activity) -->
+      <div class="auth-banner" id="forcedSessionBanner" style="display: none; background: #eff6ff; border-color: #60a5fa; color: #1e3a8a;">
+        <div class="flex-gap">
+          <strong id="forcedSessionTitle">📡 Forced Class Activity</strong>
+          <span class="text-sm" id="forcedSessionSubtitle">Synchronized with teacher's clock.</span>
+        </div>
+        <span class="badge badge-blue font-mono" id="forcedSessionCountdown">Starting soon...</span>
+      </div>
+
+      <!-- Signed-in Status Banner -->
+      <div class="auth-banner signed-out" id="arenaAuthBanner">
+        <div class="flex-gap">
+          <strong id="arenaAuthStatus">Not signed in.</strong>
+          <span class="text-sm" id="arenaAuthHint">Select your class, name (Admin No.), and enter your 4-digit PIN to begin.</span>
+        </div>
+        <div class="flex-gap" id="arenaAuthActions">
+          <button type="button" class="btn btn-secondary btn-sm" id="btnArenaSignOut" style="display: none;" onclick="signOutLearner()">Sign Out</button>
+        </div>
+      </div>
+
+      <!-- Setup Bar -->
+      <div class="card">
+        <div class="setup-grid" id="arenaLoginRow" style="margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border-light);">
+          <div>
+            <label class="form-label" for="arenaClassSelect">1. Select Class</label>
+            <select id="arenaClassSelect" class="form-control" onchange="populateArenaStudentsForClass()"></select>
+          </div>
+          <div>
+            <label class="form-label" for="arenaStudentSelect">2. Learner Name (Admin No.)</label>
+            <select id="arenaStudentSelect" class="form-control" onchange="document.getElementById('arenaPinInput').value=''; document.getElementById('arenaPinError').style.display='none';"></select>
+          </div>
+          <div>
+            <label class="form-label" for="arenaPinInput">3. 4-Digit PIN</label>
+            <div class="flex-gap" style="flex-wrap: nowrap;">
+              <input type="password" id="arenaPinInput" class="form-control font-mono" maxlength="4" inputmode="numeric" placeholder="••••" style="letter-spacing: 0.25em; text-align: center;" onkeydown="if(event.key==='Enter'){event.preventDefault(); signInLearner();}">
+              <button type="button" class="btn btn-primary" onclick="signInLearner()">Sign In</button>
+            </div>
+            <div id="arenaPinError" class="text-xs" style="color: var(--danger); margin-top: 0.25rem; display: none;">Invalid 4-digit PIN.</div>
+          </div>
+        </div>
+
+        <div class="setup-grid">
+          <div>
+            <label class="form-label" for="arenaLessonSelect">Activity / Lesson</label>
+            <select id="arenaLessonSelect" class="form-control" onchange="loadSelectedLesson()"></select>
+          </div>
+
+          <div>
+            <label class="form-label">Activity Duration</label>
+            <div class="duration-pills" id="durationPills">
+              <button type="button" class="duration-pill active" data-minutes="1" onclick="setDuration(1)">1 min</button>
+              <button type="button" class="duration-pill" data-minutes="3" onclick="setDuration(3)">3 min</button>
+              <button type="button" class="duration-pill" data-minutes="5" onclick="setDuration(5)">5 min</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Stats Strip -->
+      <div class="stats-strip">
+        <div class="stat-box">
+          <div class="stat-label">Time Remaining</div>
+          <div class="stat-value primary" id="liveTimer">01:00</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Live WPM</div>
+          <div class="stat-value" id="liveWpm">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Accuracy</div>
+          <div class="stat-value success" id="liveAccuracy">100%</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Chars / Errors</div>
+          <div class="stat-value" style="font-size: 1.35rem; margin-top: 0.35rem;">
+            <span id="liveChars">0</span> <span class="text-muted">/</span> <span id="liveErrors" style="color: var(--danger);">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="progress-track">
+        <div class="progress-fill" id="typingProgressBar"></div>
+      </div>
+
+      <!-- Typing Passage Area -->
+      <div class="typing-wrapper" id="typingWrapper" onclick="focusTypingInput()">
+        <input type="text" id="hiddenTypingInput" class="hidden-typing-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+        <div class="typing-text-display" id="typingTextDisplay"></div>
+
+        <div class="arena-hint">
+          <div class="flex-gap">
+            <span class="badge badge-blue" id="lessonMetaBadge">Warmup</span>
+            <span id="arenaStatusText">Click here and start typing to begin the timer.</span>
+          </div>
+          <div class="flex-gap">
+            <label class="toggle-label">
+              <input type="checkbox" id="toggleKeyboardHint" onchange="toggleKeyboard()">
+              Show Key Hint Bar
+            </label>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); restartActivity();">
+              ↻ Restart
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); nextLesson();">
+              Next Passage →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Optional On-Screen Keyboard Indicator -->
+      <div class="keyboard-card" id="keyboardCard">
+        <div class="flex-between" style="margin-bottom: 0.5rem;">
+          <span class="text-xs font-mono" style="font-weight: 700; color: var(--text-muted);">
+            NEXT KEY: <strong id="nextKeyLabel" style="color: var(--primary); font-size: 0.9rem;">—</strong>
+          </span>
+          <span class="text-xs text-muted">Visual guide for touch typing</span>
+        </div>
+        <div id="virtualKeyboard"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         2. LEADERBOARD / SCOREBOARD
+         =================================================================== -->
+    <section id="leaderboardView" class="view-section">
+      <!-- Summary KPI Strip -->
+      <div class="stats-strip" style="margin-top: 0;">
+        <div class="stat-box">
+          <div class="stat-label">Top WPM</div>
+          <div class="stat-value primary" id="lbTopWpm">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Class Avg WPM</div>
+          <div class="stat-value" id="lbAvgWpm">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Avg Accuracy</div>
+          <div class="stat-value success" id="lbAvgAcc">0%</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Total Tests Taken</div>
+          <div class="stat-value warning" id="lbTotalTests">0</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="flex-between" style="margin-bottom: 1rem;">
+          <div>
+            <h2>Class Leaderboard</h2>
+            <p class="text-sm text-muted">Ranked by Words Per Minute (WPM) and accuracy. Click column headers to sort.</p>
+          </div>
+          <div class="flex-gap">
+            <select id="lbFilterClass" class="form-control" style="width: auto; min-width: 140px;" onchange="renderLeaderboard()">
+              <option value="ALL">All Classes</option>
+            </select>
+            <select id="lbFilterLesson" class="form-control" style="width: auto; min-width: 190px;" onchange="renderLeaderboard()">
+              <option value="ALL">All Activities</option>
+            </select>
+            <select id="lbFilterDuration" class="form-control" style="width: auto; min-width: 120px;" onchange="renderLeaderboard()">
+              <option value="ALL">All Durations</option>
+              <option value="1">1 min</option>
+              <option value="3">3 min</option>
+              <option value="5">5 min</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th onclick="sortLeaderboard('studentName')">Learner Name ↕</th>
+                <th onclick="sortLeaderboard('adminNo')">Admin No. ↕</th>
+                <th onclick="sortLeaderboard('className')">Class ↕</th>
+                <th onclick="sortLeaderboard('activityTitle')">Activity ↕</th>
+                <th onclick="sortLeaderboard('durationSec')">Duration ↕</th>
+                <th onclick="sortLeaderboard('wpm')">WPM ↕</th>
+                <th onclick="sortLeaderboard('accuracy')">Accuracy % ↕</th>
+                <th onclick="sortLeaderboard('errors')">Errors ↕</th>
+                <th onclick="sortLeaderboard('timestamp')">Date ↕</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         3. TEACHER PORTAL (PIN PROTECTED)
+         =================================================================== -->
+    <section id="teacherView" class="view-section">
+      <div class="card">
+        <div class="flex-between" style="margin-bottom: 1rem;">
+          <div>
+            <h2>Teacher Portal</h2>
+            <p class="text-sm text-muted">Manage classes, learner accounts & PINs, typing activities, and offline backups.</p>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="lockTeacherPortal()">🔒 Lock Portal</button>
+        </div>
+
+        <div class="sub-tabs">
+          <button class="sub-tab-btn active" data-panel="panelClasses" onclick="switchTeacherTab('panelClasses')">🏫 Classes</button>
+          <button class="sub-tab-btn" data-panel="panelStudents" onclick="switchTeacherTab('panelStudents')">👥 Learners / Roster</button>
+          <button class="sub-tab-btn" data-panel="panelLessons" onclick="switchTeacherTab('panelLessons')">📚 Typing Activities Editor</button>
+          <button class="sub-tab-btn" data-panel="panelLiveSession" onclick="switchTeacherTab('panelLiveSession')">📡 Live Session (Forced)</button>
+          <button class="sub-tab-btn" data-panel="panelData" onclick="switchTeacherTab('panelData')">💾 Data & Export</button>
+        </div>
+
+        <!-- Panel 0: Classes CRUD -->
+        <div id="panelClasses" class="teacher-panel active">
+          <div class="grid-2" style="align-items: start;">
+            <div style="background: var(--bg-subtle); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-light);">
+              <h3 style="margin-bottom: 0.75rem;">Create New Class</h3>
+              <form id="classForm" onsubmit="addClass(event)">
+                <div style="margin-bottom: 0.75rem;">
+                  <label class="form-label" for="newClassNameInput">Class Name</label>
+                  <input type="text" id="newClassNameInput" class="form-control" required placeholder="e.g. Grade 9B">
+                </div>
+                <button type="submit" class="btn btn-primary">+ Create Class</button>
+              </form>
+            </div>
+
+            <div>
+              <h3 style="margin-bottom: 0.75rem;">Existing Classes (<span id="classesCount">0</span>)</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Class Name</th>
+                      <th>Learners</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="teacherClassesTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 1: Typing Activities Editor (Full CRUD) -->
+        <div id="panelLessons" class="teacher-panel">
+          <div class="grid-2" style="align-items: start;">
+            <!-- Add / Edit Lesson Form -->
+            <div style="background: var(--bg-subtle); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-light);">
+              <h3 id="lessonFormTitle" style="margin-bottom: 0.75rem;">Create New Typing Activity</h3>
+              <form id="lessonForm" onsubmit="saveLesson(event)">
+                <input type="hidden" id="editLessonId">
+                <div style="margin-bottom: 0.75rem;">
+                  <label class="form-label" for="lessonTitleInput">Activity Title</label>
+                  <input type="text" id="lessonTitleInput" class="form-control" required placeholder="e.g. Grade 8 Punctuation Drill">
+                </div>
+                <div class="grid-2" style="gap: 0.75rem; margin-bottom: 0.75rem;">
+                  <div>
+                    <label class="form-label" for="lessonCategoryInput">Category</label>
+                    <select id="lessonCategoryInput" class="form-control">
+                      <option value="Warm-up">Warm-up</option>
+                      <option value="Narrative">Narrative</option>
+                      <option value="Technical">Technical</option>
+                      <option value="Speed Drill">Speed Drill</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="form-label" for="lessonDifficultyInput">Difficulty</label>
+                    <select id="lessonDifficultyInput" class="form-control">
+                      <option value="Beginner">Beginner</option>
+                      <option value="Intermediate">Intermediate</option>
+                      <option value="Advanced">Advanced</option>
+                    </select>
+                  </div>
+                </div>
+                <div style="margin-bottom: 0.75rem;">
+                  <label class="form-label" for="lessonDurationInput">Default Duration</label>
+                  <select id="lessonDurationInput" class="form-control">
+                    <option value="60">1 min (60 sec)</option>
+                    <option value="180">3 min (180 sec)</option>
+                    <option value="300">5 min (300 sec)</option>
+                  </select>
+                </div>
+                <div style="margin-bottom: 0.5rem;">
+                  <div class="flex-between" style="margin-bottom: 0.3rem;">
+                    <label class="form-label" for="lessonTextInput" style="margin-bottom: 0;">Passage Text</label>
+                    <div class="flex-gap">
+                      <button type="button" class="btn btn-secondary btn-sm" onclick="cleanPassageWhitespace()">Clean Whitespace</button>
+                      <button type="button" class="btn btn-secondary btn-sm" onclick="normalizePassageQuotes()">ASCII Quotes</button>
+                    </div>
+                  </div>
+                  <textarea id="lessonTextInput" class="form-control font-mono" style="min-height: 130px;" required placeholder="Type or paste the passage students should practice..." oninput="updateActivityEditorStats()"></textarea>
+                </div>
+                <div class="text-xs text-muted" style="margin-bottom: 0.75rem;" id="editorStatsBar">
+                  0 characters • 0 words • Est. typing time (30 WPM): 0 min
+                </div>
+                <div style="margin-bottom: 0.9rem;">
+                  <label class="form-label">Live Preview</label>
+                  <div class="editor-preview" id="activityEditorPreview">Start typing above to preview how this activity will appear to learners...</div>
+                </div>
+                <div class="flex-gap">
+                  <button type="submit" class="btn btn-primary">Save Activity</button>
+                  <button type="button" class="btn btn-secondary" onclick="resetLessonForm()">Clear</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Existing Lessons List -->
+            <div>
+              <h3 style="margin-bottom: 0.75rem;">Saved Activities (<span id="lessonsCount">0</span>)</h3>
+              <div id="teacherLessonsList" style="display: flex; flex-direction: column; gap: 0.65rem;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 2: Learners / Roster (Full CRUD) -->
+        <div id="panelStudents" class="teacher-panel">
+          <div class="flex-between" style="margin-bottom: 1rem;">
+            <div class="flex-gap" style="flex: 1; min-width: 240px;">
+              <input type="text" id="rosterSearchInput" class="form-control" style="max-width: 260px;" placeholder="Search name or Admin No..." oninput="renderTeacherStudents()">
+              <select id="rosterClassFilter" class="form-control" style="max-width: 170px;" onchange="renderTeacherStudents()">
+                <option value="ALL">All Classes</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" onclick="openAddLearnerModal()">+ Add Learner</button>
+          </div>
+
+          <h3 style="margin-bottom: 0.65rem;">Class Roster (<span id="studentsCount">0</span>)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Admin No.</th>
+                  <th>Full Name</th>
+                  <th>Class (Quick Move)</th>
+                  <th>4-Digit PIN</th>
+                  <th>Tests</th>
+                  <th>Best WPM</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="teacherStudentsTableBody"></tbody>
+            </table>
+          </div>
+
+          <div id="studentHistoryBox" style="display: none; border-top: 1px solid var(--border-light); padding-top: 1.25rem; margin-top: 1.25rem;">
+            <div class="flex-between" style="margin-bottom: 0.75rem;">
+              <h3 id="studentHistoryTitle">Performance History</h3>
+              <button class="btn btn-secondary btn-sm" onclick="document.getElementById('studentHistoryBox').style.display='none'">Close</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Activity</th>
+                    <th>Duration</th>
+                    <th>WPM</th>
+                    <th>Accuracy</th>
+                    <th>Errors</th>
+                  </tr>
+                </thead>
+                <tbody id="studentHistoryTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 3: Data Backup & CSV Export -->
+        <div id="panelData" class="teacher-panel">
+          <div class="grid-2" style="align-items: start;">
+            <div style="background: var(--bg-subtle); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-light);">
+              <h3 style="margin-bottom: 0.5rem;">Reports & Exports</h3>
+              <p class="text-sm text-muted" style="margin-bottom: 0.85rem;">Download CSV files for spreadsheets or a full JSON backup of all classes, learners, activities, and results.</p>
+              <div class="flex-gap" style="margin-bottom: 0.75rem;">
+                <button class="btn btn-success" onclick="exportResultsCSV()">⬇ Export Results CSV</button>
+                <button class="btn btn-secondary" onclick="exportRosterCSV()">⬇ Export Roster CSV</button>
+                <button class="btn btn-secondary" onclick="exportBackupJSON()">⬇ Backup JSON</button>
+              </div>
+              <div class="flex-gap">
+                <label class="btn btn-secondary" style="cursor: pointer;">
+                  ⬆ Restore JSON Backup
+                  <input type="file" accept=".json,application/json" style="display: none;" onchange="importBackupJSON(event)">
+                </label>
+                <button class="btn btn-danger" onclick="resetDemoData()">Reset Demo Data</button>
+              </div>
+            </div>
+
+            <div style="background: var(--bg-subtle); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-light);">
+              <h3 style="margin-bottom: 0.5rem;">Teacher Portal PIN</h3>
+              <p class="text-sm text-muted" style="margin-bottom: 0.75rem;">Change the PIN required to unlock the Teacher Portal on this server.</p>
+              <form class="flex-gap" onsubmit="changeTeacherPin(event)">
+                <input type="password" id="newTeacherPinInput" class="form-control font-mono" style="max-width: 180px;" minlength="4" maxlength="8" required placeholder="New PIN">
+                <button type="submit" class="btn btn-primary">Update PIN</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 4: Live Forced Session Control -->
+        <div id="panelLiveSession" class="teacher-panel">
+          <div class="grid-2" style="align-items: start;">
+            <div style="background: var(--bg-subtle); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-light);">
+              <h3 style="margin-bottom: 0.4rem;">Launch Forced Class Activity</h3>
+              <p class="text-sm text-muted" style="margin-bottom: 1rem;">
+                Select an activity and duration. All connected learner computers will automatically switch to this task, start together after a 5-second countdown, and end at the exact same moment.
+              </p>
+              <div style="margin-bottom: 0.75rem;">
+                <label class="form-label" for="forcedActivitySelect">Activity</label>
+                <select id="forcedActivitySelect" class="form-control"></select>
+              </div>
+              <div class="grid-2" style="gap: 0.75rem; margin-bottom: 1rem;">
+                <div>
+                  <label class="form-label" for="forcedDurationSelect">Duration</label>
+                  <select id="forcedDurationSelect" class="form-control">
+                    <option value="60">1 minute</option>
+                    <option value="180">3 minutes</option>
+                    <option value="300">5 minutes</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="form-label" for="forcedClassSelect">Target Class</label>
+                  <select id="forcedClassSelect" class="form-control"></select>
+                </div>
+              </div>
+              <div class="flex-gap">
+                <button type="button" class="btn btn-primary" onclick="startForcedSession()">▶ Start Forced Session</button>
+                <button type="button" class="btn btn-danger" onclick="stopForcedSession()">■ End Session Now</button>
+              </div>
+            </div>
+
+            <div style="background: var(--bg-subtle); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-light);">
+              <h3 style="margin-bottom: 0.5rem;">Current Session Status</h3>
+              <div id="teacherSessionStatusBox" class="text-sm text-muted">
+                No forced session is currently running. Learners may practice freely.
+              </div>
+              <div style="margin-top: 1rem; padding-top: 0.85rem; border-top: 1px solid var(--border-light);">
+                <div class="stat-label" style="margin-bottom: 0.25rem;">LAN Connection</div>
+                <div class="text-sm" id="teacherLanModeText">Checking server connection...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Add / Edit Learner Modal -->
+  <div class="modal-backdrop" id="learnerModal">
+    <div class="modal" style="max-width: 460px;">
+      <div class="modal-header">
+        <h3 id="learnerModalTitle">Add Learner</h3>
+        <p class="text-sm text-muted">Assign Admin No., class, and 4-digit PIN for safe login.</p>
+      </div>
+      <form onsubmit="saveLearnerForm(event)">
+        <input type="hidden" id="editLearnerId">
+        <div style="margin-bottom: 0.75rem;">
+          <label class="form-label" for="modalLearnerName">Full Name</label>
+          <input type="text" id="modalLearnerName" class="form-control" required placeholder="e.g. Amahle Dlamini">
+        </div>
+        <div class="grid-2" style="gap: 0.75rem; margin-bottom: 0.75rem;">
+          <div>
+            <label class="form-label" for="modalLearnerAdminNo">Admin No.</label>
+            <input type="text" id="modalLearnerAdminNo" class="form-control font-mono" required placeholder="e.g. 2026-007">
+          </div>
+          <div>
+            <label class="form-label" for="modalLearnerClass">Class</label>
+            <select id="modalLearnerClass" class="form-control" required></select>
+          </div>
+        </div>
+        <div style="margin-bottom: 1.15rem;">
+          <label class="form-label" for="modalLearnerPin">4-Digit PIN</label>
+          <div class="flex-gap" style="flex-wrap: nowrap;">
+            <input type="text" id="modalLearnerPin" class="form-control font-mono" maxlength="4" pattern="\d{4}" required placeholder="e.g. 4829" style="letter-spacing: 0.2em; text-align: center;">
+            <button type="button" class="btn btn-secondary" onclick="document.getElementById('modalLearnerPin').value = generateRandomPin();">🎲 Random</button>
+          </div>
+        </div>
+        <div class="flex-gap" style="justify-content: flex-end;">
+          <button type="button" class="btn btn-secondary" onclick="closeLearnerModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Learner</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Completion Summary Modal -->
+  <div class="modal-backdrop" id="completionModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div style="font-size: 2.5rem; margin-bottom: 0.3rem;">🎉</div>
+        <h2>Activity Complete!</h2>
+        <p class="text-sm text-muted" id="modalSubtitle">Great work! Your result has been saved to the leaderboard.</p>
+      </div>
+
+      <div class="result-grid">
+        <div class="result-item">
+          <div class="stat-label">Final WPM</div>
+          <div class="val" style="color: var(--primary);" id="resFinalWpm">0</div>
+        </div>
+        <div class="result-item">
+          <div class="stat-label">Accuracy</div>
+          <div class="val" style="color: var(--success);" id="resAccuracy">0%</div>
+        </div>
+        <div class="result-item">
+          <div class="stat-label">Raw WPM</div>
+          <div class="val" id="resRawWpm">0</div>
+        </div>
+        <div class="result-item">
+          <div class="stat-label">Characters / Errors</div>
+          <div class="val" style="font-size: 1.2rem; margin-top: 0.3rem;">
+            <span id="resChars">0</span> / <span id="resErrors" style="color: var(--danger);">0</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="background: var(--bg-subtle); padding: 0.75rem 1rem; border-radius: var(--radius-sm); font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 1.25rem; text-align: center;">
+        <strong id="resStudent">—</strong> • <span id="resLesson">—</span> • <span id="resDuration">—</span> • <span id="resDate">—</span>
+      </div>
+
+      <div class="flex-gap" style="justify-content: center;">
+        <button class="btn btn-primary" onclick="closeCompletionModal(); restartActivity();">↻ Try Again</button>
+        <button class="btn btn-secondary" onclick="closeCompletionModal(); nextLesson();">Next Activity →</button>
+        <button class="btn btn-success" onclick="closeCompletionModal(); switchView('leaderboardView');">🏆 View Leaderboard</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Teacher PIN Modal -->
+  <div class="modal-backdrop" id="pinModal">
+    <div class="modal" style="max-width: 380px;">
+      <div class="modal-header">
+        <div style="font-size: 2rem; margin-bottom: 0.25rem;">🔒</div>
+        <h3>Teacher Portal Access</h3>
+        <p class="text-sm text-muted">Enter the local teacher PIN to continue.</p>
+      </div>
+      <form onsubmit="verifyTeacherPin(event)">
+        <div style="margin-bottom: 1rem;">
+          <input type="password" id="teacherPinInput" class="form-control font-mono" style="text-align: center; font-size: 1.25rem; letter-spacing: 0.25em;" placeholder="••••" maxlength="8" required>
+          <div class="text-xs text-muted" style="text-align: center; margin-top: 0.45rem;">
+            Demo hint: default PIN is <strong>1234</strong>
+          </div>
+        </div>
+        <div id="pinErrorMsg" class="text-xs" style="color: var(--danger); text-align: center; margin-bottom: 0.75rem; display: none;">
+          Incorrect PIN. Please try again.
+        </div>
+        <div class="flex-gap" style="justify-content: center;">
+          <button type="submit" class="btn btn-primary" style="flex: 1;">Unlock</button>
+          <button type="button" class="btn btn-secondary" onclick="closePinModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toastMsg">Saved!</div>
+
+  <script>
+    /* =====================================================================
+       STORAGE KEYS & DEFAULT OFFLINE DATA
+       ===================================================================== */
+    const STORAGE_KEY = 'typecraft_lan_v2';
+    const DEFAULT_TEACHER_PIN = '1234';
+
+    const DEFAULT_CLASSES = ['Grade 8A', 'Grade 8B', 'Grade 9A'];
+
+    const DEFAULT_LESSONS = [
+      {
+        id: 'act-1',
+        title: 'Home Row Warmup',
+        category: 'Warm-up',
+        difficulty: 'Beginner',
+        defaultDuration: 60,
+        text: 'asdf jkl; asdf jkl; dad fad lad sad ask fall flask all half glass shall. A sad lad had a small flask. Ask dad for a glass of cold water. Keep your eyes on the screen and your fingers resting gently on the home row keys.'
+      },
+      {
+        id: 'act-2',
+        title: 'South African Wildlife Facts',
+        category: 'Narrative',
+        difficulty: 'Intermediate',
+        defaultDuration: 180,
+        text: 'South Africa is home to extraordinary wildlife, including the Big Five: lion, leopard, rhinoceros, elephant, and Cape buffalo. Across the savanna of Kruger National Park, giraffes browse the tops of acacia trees while zebras graze in large herds. Along the coast, African penguins nest on sunny beaches near Cape Town. Protecting these diverse ecosystems helps preserve nature for future generations.'
+      },
+      {
+        id: 'act-3',
+        title: 'Digital Citizenship',
+        category: 'Technical',
+        difficulty: 'Beginner',
+        defaultDuration: 180,
+        text: 'Being a responsible digital citizen means treating others with respect online just as you do in the classroom. Always protect your personal information by using strong passwords and never sharing them with strangers. Think carefully before you post messages or photos, because digital footprints can last a long time. If you see something unkind online, tell a trusted teacher or parent.'
+      },
+      {
+        id: 'act-4',
+        title: 'Speed & Punctuation Challenge',
+        category: 'Speed Drill',
+        difficulty: 'Advanced',
+        defaultDuration: 300,
+        text: 'Quick brown foxes jump over lazy dogs! In 2026, accurate keyboarding remains an essential skill for school projects, coding, and communication. Can you keep your accuracy above 95% while typing numbers like 10, 25, and 100? Remember: pause briefly for commas, maintain posture, and stay relaxed.'
+      }
+    ];
+
+    const DEFAULT_STUDENTS = [
+      { id: 'stu-1', name: 'Thabo Mokoena', adminNo: '2026-001', className: 'Grade 8A', pin: '1111' },
+      { id: 'stu-2', name: 'Amahle Dlamini', adminNo: '2026-002', className: 'Grade 8A', pin: '2222' },
+      { id: 'stu-3', name: 'Liam van der Merwe', adminNo: '2026-003', className: 'Grade 8B', pin: '3333' },
+      { id: 'stu-4', name: 'Zinhle Khumalo', adminNo: '2026-004', className: 'Grade 8B', pin: '4444' },
+      { id: 'stu-5', name: 'Ethan Pillay', adminNo: '2026-005', className: 'Grade 9A', pin: '5555' },
+      { id: 'stu-6', name: 'Lerato Sithole', adminNo: '2026-006', className: 'Grade 9A', pin: '6666' }
+    ];
+
+    const DEFAULT_RESULTS = [
+      {
+        id: 'res-1', studentId: 'stu-2', studentName: 'Amahle Dlamini', adminNo: '2026-002', className: 'Grade 8A',
+        activityId: 'act-2', activityTitle: 'South African Wildlife Facts', durationSec: 60,
+        wpm: 54, accuracy: 97, errors: 8, correctChars: 272, totalChars: 280, timestamp: '2026-12-28 10:14'
+      },
+      {
+        id: 'res-2', studentId: 'stu-1', studentName: 'Thabo Mokoena', adminNo: '2026-001', className: 'Grade 8A',
+        activityId: 'act-1', activityTitle: 'Home Row Warmup', durationSec: 60,
+        wpm: 48, accuracy: 96, errors: 10, correctChars: 240, totalChars: 250, timestamp: '2026-12-28 10:22'
+      },
+      {
+        id: 'res-3', studentId: 'stu-5', studentName: 'Ethan Pillay', adminNo: '2026-005', className: 'Grade 9A',
+        activityId: 'act-3', activityTitle: 'Digital Citizenship', durationSec: 180,
+        wpm: 42, accuracy: 94, errors: 18, correctChars: 657, totalChars: 675, timestamp: '2026-12-28 11:05'
+      },
+      {
+        id: 'res-4', studentId: 'stu-3', studentName: 'Liam van der Merwe', adminNo: '2026-003', className: 'Grade 8B',
+        activityId: 'act-4', activityTitle: 'Speed & Punctuation Challenge', durationSec: 300,
+        wpm: 39, accuracy: 95, errors: 12, correctChars: 603, totalChars: 615, timestamp: '2026-12-28 11:18'
+      },
+      {
+        id: 'res-5', studentId: 'stu-4', studentName: 'Zinhle Khumalo', adminNo: '2026-004', className: 'Grade 8B',
+        activityId: 'act-2', activityTitle: 'South African Wildlife Facts', durationSec: 60,
+        wpm: 46, accuracy: 98, errors: 5, correctChars: 230, totalChars: 235, timestamp: '2026-12-28 11:30'
+      }
+    ];
+
+    /* =====================================================================
+       APPLICATION STATE
+       ===================================================================== */
+    let teacherUnlocked = false;
+    let signedInLearner = null;
+    let visiblePins = new Set();
+    let lbSort = { key: 'wpm', dir: 'desc' };
+
+    // LAN Central Server state
+    let lanMode = false;
+    let serverTimeOffsetMs = 0;
+    let activeForcedSession = null;
+    let forcedSessionHandledId = null;
+    let forcedPollInterval = null;
+    let forcedTickInterval = null;
+
+    // Typing session state
+    let selectedDurationMinutes = 1;
+    let timerSecondsLeft = 60;
+    let timerInterval = null;
+    let testStarted = false;
+    let testFinished = false;
+    let currentLesson = null;
+    let startTimeMs = null;
+
+    let appData = loadAppData();
+
+    /* =====================================================================
+       DATA PERSISTENCE HELPERS
+       ===================================================================== */
+    function loadAppData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.classes) && Array.isArray(parsed.lessons) && Array.isArray(parsed.students) && Array.isArray(parsed.results)) {
+            if (!parsed.teacherPin) parsed.teacherPin = DEFAULT_TEACHER_PIN;
+            return parsed;
+          }
+        }
+      } catch (e) {
+        console.warn('Could not read localStorage, using defaults.', e);
+      }
+      const initial = {
+        teacherPin: DEFAULT_TEACHER_PIN,
+        classes: [...DEFAULT_CLASSES],
+        lessons: JSON.parse(JSON.stringify(DEFAULT_LESSONS)),
+        students: JSON.parse(JSON.stringify(DEFAULT_STUDENTS)),
+        results: JSON.parse(JSON.stringify(DEFAULT_RESULTS))
+      };
+      saveAppData(initial);
+      return initial;
+    }
+
+    function generateRandomPin() {
+      return String(Math.floor(1000 + Math.random() * 9000));
+    }
+
+    function saveAppData(data = appData) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {
+        showToast('Storage quota exceeded or blocked.');
+      }
+      if (lanMode) {
+        fetch('/api/sync', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        }).catch(() => {});
+      }
+    }
+
+    async function initLanConnection() {
+      const badge = document.getElementById('lanStatusBadge');
+      const modeText = document.getElementById('teacherLanModeText');
+      try {
+        const res = await fetch('/api/state', { cache: 'no-store' });
+        if (!res.ok) throw new Error('No LAN API');
+        const payload = await res.json();
+        lanMode = true;
+        serverTimeOffsetMs = (payload.serverNowMs || Date.now()) - Date.now();
+
+        if (payload.initialized && payload.data) {
+          appData = payload.data;
+          if (!appData.teacherPin) appData.teacherPin = DEFAULT_TEACHER_PIN;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        } else {
+          // Seed the teacher's central server file with initial defaults
+          await fetch('/api/sync', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(appData)
+          });
+        }
+
+        if (badge) {
+          badge.textContent = 'LAN Connected';
+          badge.style.background = 'var(--primary-light)';
+          badge.style.color = 'var(--primary-text)';
+        }
+        if (modeText) {
+          modeText.innerHTML = '✅ Connected to central server (<strong>' + escapeHtml(location.origin) + '</strong>). All learner results submit automatically.';
+        }
+
+        populateArenaDropdowns();
+        populateLeaderboardFilters();
+        renderLeaderboard();
+        populateForcedSessionControls();
+        applyForcedSessionState(payload.data?.forcedSession || { active: false });
+
+        if (!forcedPollInterval) {
+          forcedPollInterval = setInterval(pollForcedSession, 2000);
+        }
+      } catch (e) {
+        lanMode = false;
+        if (badge) badge.textContent = 'Standalone Offline';
+        if (modeText) modeText.textContent = 'Running standalone in browser storage. Run lan_server.py on the teacher PC to enable multi-PC sync and Forced Sessions.';
+      }
+    }
+
+    async function pollForcedSession() {
+      if (!lanMode) return;
+      try {
+        const res = await fetch('/api/session', { cache: 'no-store' });
+        if (!res.ok) return;
+        const payload = await res.json();
+        serverTimeOffsetMs = (payload.serverNowMs || Date.now()) - Date.now();
+        applyForcedSessionState(payload.forcedSession || { active: false });
+      } catch (e) {
+        // Ignore transient network hiccups
+      }
+    }
+
+    function getServerNowMs() {
+      return Date.now() + serverTimeOffsetMs;
+    }
+
+    function populateForcedSessionControls() {
+      const actSel = document.getElementById('forcedActivitySelect');
+      if (actSel) {
+        const prev = actSel.value;
+        actSel.innerHTML = appData.lessons.map(l => `<option value="${l.id}">${escapeHtml(l.title)}</option>`).join('');
+        if (prev && [...actSel.options].some(o => o.value === prev)) actSel.value = prev;
+      }
+      const clsSel = document.getElementById('forcedClassSelect');
+      if (clsSel) {
+        const prev = clsSel.value;
+        clsSel.innerHTML = '<option value="ALL">All Classes</option>' + appData.classes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        if (prev && [...clsSel.options].some(o => o.value === prev)) clsSel.value = prev;
+      }
+    }
+
+    async function startForcedSession() {
+      if (!lanMode) {
+        showToast('Start lan_server.py on the teacher computer to run Forced Sessions.');
+        return;
+      }
+      const activityId = document.getElementById('forcedActivitySelect').value;
+      const durationSec = Number(document.getElementById('forcedDurationSelect').value);
+      const targetClass = document.getElementById('forcedClassSelect').value;
+
+      const res = await fetch('/api/session/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ activityId, durationSec, targetClass, leadInSec: 5 })
+      });
+      const payload = await res.json();
+      if (payload.ok) {
+        serverTimeOffsetMs = (payload.serverNowMs || Date.now()) - Date.now();
+        applyForcedSessionState(payload.forcedSession);
+        showToast('Forced session broadcast to all learner computers!');
+      } else {
+        showToast(payload.error || 'Could not start forced session.');
+      }
+    }
+
+    async function stopForcedSession() {
+      if (!lanMode) return;
+      const res = await fetch('/api/session/stop', { method: 'POST' });
+      const payload = await res.json();
+      if (payload.ok) {
+        applyForcedSessionState({ active: false });
+        showToast('Forced session ended.');
+      }
+    }
+
+    function applyForcedSessionState(fs) {
+      activeForcedSession = fs && fs.active ? fs : null;
+      const banner = document.getElementById('forcedSessionBanner');
+      const teacherBox = document.getElementById('teacherSessionStatusBox');
+
+      if (!activeForcedSession) {
+        if (banner) banner.style.display = 'none';
+        if (teacherBox) teacherBox.textContent = 'No forced session is currently running. Learners may practice freely.';
+        if (forcedTickInterval) {
+          clearInterval(forcedTickInterval);
+          forcedTickInterval = null;
+        }
+        return;
+      }
+
+      if (teacherBox) {
+        teacherBox.innerHTML = `<strong>Active:</strong> ${escapeHtml(activeForcedSession.activityTitle)} (${Math.round(activeForcedSession.durationSec / 60)} min) • Target: <strong>${escapeHtml(activeForcedSession.targetClass)}</strong>`;
+      }
+
+      // Check if this session applies to the signed-in learner's class
+      const matchesClass = activeForcedSession.targetClass === 'ALL' || !signedInLearner || signedInLearner.className === activeForcedSession.targetClass;
+      if (!matchesClass) {
+        if (banner) banner.style.display = 'none';
+        return;
+      }
+
+      if (banner) {
+        banner.style.display = 'flex';
+        document.getElementById('forcedSessionTitle').textContent = `📡 Forced Activity: ${activeForcedSession.activityTitle}`;
+      }
+
+      // Switch to arena and lock the activity once per session ID
+      if (forcedSessionHandledId !== activeForcedSession.id) {
+        forcedSessionHandledId = activeForcedSession.id;
+        selectedDurationMinutes = Math.round(activeForcedSession.durationSec / 60);
+        document.querySelectorAll('.duration-pill').forEach(btn => {
+          btn.classList.toggle('active', Number(btn.dataset.minutes) === selectedDurationMinutes);
+        });
+        const lessonSel = document.getElementById('arenaLessonSelect');
+        if (lessonSel) lessonSel.value = activeForcedSession.activityId;
+        loadSelectedLesson();
+      }
+
+      if (!forcedTickInterval) {
+        forcedTickInterval = setInterval(tickForcedSessionClock, 250);
+      }
+      tickForcedSessionClock();
+    }
+
+    function tickForcedSessionClock() {
+      if (!activeForcedSession) return;
+      const now = getServerNowMs();
+      const cdEl = document.getElementById('forcedSessionCountdown');
+      const subEl = document.getElementById('forcedSessionSubtitle');
+      const input = document.getElementById('hiddenTypingInput');
+
+      if (now < activeForcedSession.startsAtMs) {
+        const waitSec = Math.ceil((activeForcedSession.startsAtMs - now) / 1000);
+        if (cdEl) cdEl.textContent = `Starts in ${waitSec}s`;
+        if (subEl) subEl.textContent = 'Get your hands on the home row — starting together!';
+        if (input) input.disabled = true;
+      } else if (now < activeForcedSession.endsAtMs) {
+        const leftSec = Math.max(0, Math.ceil((activeForcedSession.endsAtMs - now) / 1000));
+        const m = Math.floor(leftSec / 60);
+        const s = leftSec % 60;
+        if (cdEl) cdEl.textContent = `LIVE • ${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        if (subEl) subEl.textContent = 'Synchronized session in progress — type now!';
+        timerSecondsLeft = leftSec;
+        updateTimerUI();
+        if (!testStarted && !testFinished) {
+          if (input && signedInLearner) {
+            input.disabled = false;
+            input.focus();
+          }
+          startTimer();
+        }
+      } else {
+        if (cdEl) cdEl.textContent = 'Session Ended';
+        if (subEl) subEl.textContent = 'Time is up! Submitting your result.';
+        if (!testFinished && testStarted) {
+          finishActivity();
+        }
+        clearInterval(forcedTickInterval);
+        forcedTickInterval = null;
+      }
+    }
+
+    function handleTeacherTabClick() {
+      if (teacherUnlocked) {
+        switchView('teacherView');
+      } else {
+        document.getElementById('pinErrorMsg').style.display = 'none';
+        document.getElementById('teacherPinInput').value = '';
+        document.getElementById('pinModal').classList.add('open');
+        document.getElementById('teacherPinInput').focus();
+      }
+    }
+
+    function switchView(viewId) {
+      if (viewId === 'teacherView' && !teacherUnlocked) {
+        handleTeacherTabClick();
+        return;
+      }
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === viewId);
+      });
+      document.querySelectorAll('.view-section').forEach(sec => {
+        sec.classList.toggle('active', sec.id === viewId);
+      });
+
+      if (viewId === 'leaderboardView') {
+        populateLeaderboardFilters();
+        renderLeaderboard();
+      } else if (viewId === 'teacherView') {
+        renderTeacherClasses();
+        renderTeacherLessons();
+        renderTeacherStudents();
+        populateForcedSessionControls();
+      } else if (viewId === 'arenaView') {
+        populateArenaDropdowns();
+      }
+    }
+
+    function formatNow() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toastMsg');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2800);
+    }
+
+    function closePinModal() {
+      document.getElementById('pinModal').classList.remove('open');
+    }
+
+    function verifyTeacherPin(e) {
+      e.preventDefault();
+      const entered = document.getElementById('teacherPinInput').value.trim();
+      if (entered === (appData.teacherPin || DEFAULT_TEACHER_PIN)) {
+        teacherUnlocked = true;
+        closePinModal();
+        switchView('teacherView');
+        showToast('Teacher Portal unlocked');
+      } else {
+        document.getElementById('pinErrorMsg').style.display = 'block';
+      }
+    }
+
+    function changeTeacherPin(e) {
+      e.preventDefault();
+      const newPin = document.getElementById('newTeacherPinInput').value.trim();
+      if (!newPin || newPin.length < 4) {
+        showToast('Teacher PIN must be at least 4 characters.');
+        return;
+      }
+      appData.teacherPin = newPin;
+      saveAppData();
+      document.getElementById('newTeacherPinInput').value = '';
+      showToast('Teacher Portal PIN updated!');
+    }
+
+    function lockTeacherPortal() {
+      teacherUnlocked = false;
+      switchView('arenaView');
+      showToast('Teacher Portal locked');
+    }
+
+    function switchTeacherTab(panelId) {
+      document.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.panel === panelId));
+      document.querySelectorAll('.teacher-panel').forEach(p => p.classList.toggle('active', p.id === panelId));
+    }
+
+    /* =====================================================================
+       1. STUDENT TYPING ARENA
+       ===================================================================== */
+    function populateArenaDropdowns() {
+      const classSel = document.getElementById('arenaClassSelect');
+      const prevClass = classSel.value;
+      classSel.innerHTML = '';
+      appData.classes.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c;
+        opt.textContent = c;
+        classSel.appendChild(opt);
+      });
+      if (prevClass && appData.classes.includes(prevClass)) {
+        classSel.value = prevClass;
+      }
+      populateArenaStudentsForClass();
+
+      const lessonSel = document.getElementById('arenaLessonSelect');
+      const prevLesson = lessonSel.value;
+      lessonSel.innerHTML = '';
+      appData.lessons.forEach(l => {
+        const opt = document.createElement('option');
+        opt.value = l.id;
+        opt.textContent = `${l.title} (${l.category} • ${l.difficulty})`;
+        lessonSel.appendChild(opt);
+      });
+
+      if (prevLesson && [...lessonSel.options].some(o => o.value === prevLesson)) {
+        lessonSel.value = prevLesson;
+      }
+      loadSelectedLesson();
+      updateArenaAuthUI();
+    }
+
+    function populateArenaStudentsForClass() {
+      const cls = document.getElementById('arenaClassSelect').value;
+      const studentSel = document.getElementById('arenaStudentSelect');
+      studentSel.innerHTML = '';
+      const filtered = appData.students.filter(s => s.className === cls);
+      if (filtered.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'No learners in this class';
+        studentSel.appendChild(opt);
+      } else {
+        filtered.forEach(s => {
+          const opt = document.createElement('option');
+          opt.value = s.id;
+          opt.textContent = `${s.name} (${s.adminNo})`;
+          studentSel.appendChild(opt);
+        });
+      }
+      document.getElementById('arenaPinInput').value = '';
+      document.getElementById('arenaPinError').style.display = 'none';
+    }
+
+    function signInLearner() {
+      const studentId = document.getElementById('arenaStudentSelect').value;
+      const pin = document.getElementById('arenaPinInput').value.trim();
+      const errEl = document.getElementById('arenaPinError');
+      const student = appData.students.find(s => s.id === studentId);
+      if (!student) {
+        errEl.textContent = 'Please select a valid learner.';
+        errEl.style.display = 'block';
+        return;
+      }
+      if (student.pin !== pin) {
+        errEl.textContent = 'Incorrect 4-digit PIN. Please try again.';
+        errEl.style.display = 'block';
+        return;
+      }
+      errEl.style.display = 'none';
+      signedInLearner = student;
+      document.getElementById('arenaPinInput').value = '';
+      updateArenaAuthUI();
+      showToast(`Signed in as ${student.name}`);
+      focusTypingInput();
+    }
+
+    function signOutLearner() {
+      signedInLearner = null;
+      restartActivity();
+      updateArenaAuthUI();
+      showToast('Signed out.');
+    }
+
+    function updateArenaAuthUI() {
+      const banner = document.getElementById('arenaAuthBanner');
+      const status = document.getElementById('arenaAuthStatus');
+      const hint = document.getElementById('arenaAuthHint');
+      const btnOut = document.getElementById('btnArenaSignOut');
+      const loginRow = document.getElementById('arenaLoginRow');
+
+      if (signedInLearner) {
+        banner.classList.remove('signed-out');
+        status.textContent = `Signed in: ${signedInLearner.name} (${signedInLearner.adminNo}) — ${signedInLearner.className}`;
+        hint.textContent = 'Your scores will be saved automatically to your learner account.';
+        btnOut.style.display = 'inline-flex';
+        loginRow.style.display = 'none';
+      } else {
+        banner.classList.add('signed-out');
+        status.textContent = 'Not signed in.';
+        hint.textContent = 'Select your class, name (Admin No.), and enter your 4-digit PIN to begin.';
+        btnOut.style.display = 'none';
+        loginRow.style.display = 'grid';
+      }
+    }
+
+    function setDuration(minutes) {
+      selectedDurationMinutes = minutes;
+      document.querySelectorAll('.duration-pill').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.minutes) === minutes);
+      });
+      restartActivity();
+    }
+
+    function loadSelectedLesson() {
+      const lessonId = document.getElementById('arenaLessonSelect').value;
+      currentLesson = appData.lessons.find(l => l.id === lessonId) || appData.lessons[0];
+      if (!currentLesson) return;
+
+      const mins = Math.round((currentLesson.defaultDuration || 60) / 60);
+      document.getElementById('lessonMetaBadge').textContent = `${currentLesson.category} • ${currentLesson.difficulty} • Rec. ${mins}m`;
+      restartActivity();
+    }
+
+    function nextLesson() {
+      const sel = document.getElementById('arenaLessonSelect');
+      if (sel.options.length === 0) return;
+      sel.selectedIndex = (sel.selectedIndex + 1) % sel.options.length;
+      loadSelectedLesson();
+    }
+
+    function renderPassageCharacters(typedValue = '') {
+      const display = document.getElementById('typingTextDisplay');
+      const text = currentLesson ? currentLesson.text : '';
+      let html = '';
+
+      for (let i = 0; i < text.length; i++) {
+        const expected = text[i];
+        let cls = 'char';
+        if (i < typedValue.length) {
+          cls += typedValue[i] === expected ? ' correct' : ' incorrect';
+        } else if (i === typedValue.length && !testFinished) {
+          cls += ' current';
+        }
+        const safeChar = expected === '<' ? '&lt;' : expected === '>' ? '&gt;' : expected === '&' ? '&amp;' : expected;
+        html += `<span class="${cls}">${safeChar}</span>`;
+      }
+
+      display.innerHTML = html;
+
+      // Update virtual keyboard highlight
+      const nextChar = text[typedValue.length] || '';
+      highlightNextKey(nextChar);
+    }
+
+    function restartActivity() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      testStarted = false;
+      testFinished = false;
+      startTimeMs = null;
+      timerSecondsLeft = selectedDurationMinutes * 60;
+
+      const input = document.getElementById('hiddenTypingInput');
+      input.value = '';
+      input.disabled = false;
+
+      updateTimerUI();
+      document.getElementById('liveWpm').textContent = '0';
+      document.getElementById('liveAccuracy').textContent = '100%';
+      document.getElementById('liveChars').textContent = '0';
+      document.getElementById('liveErrors').textContent = '0';
+      document.getElementById('typingProgressBar').style.width = '0%';
+      document.getElementById('arenaStatusText').textContent = 'Click here and start typing to begin the timer.';
+
+      renderPassageCharacters('');
+    }
+
+    function focusTypingInput() {
+      if (testFinished) return;
+      if (!signedInLearner) {
+        showToast('Please sign in with your 4-digit PIN first.');
+        document.getElementById('arenaPinInput').focus();
+        return;
+      }
+      document.getElementById('hiddenTypingInput').focus();
+      document.getElementById('typingWrapper').classList.add('focused');
+    }
+
+    function updateTimerUI() {
+      const mins = Math.floor(timerSecondsLeft / 60);
+      const secs = timerSecondsLeft % 60;
+      document.getElementById('liveTimer').textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function startTimer() {
+      if (testStarted) return;
+      testStarted = true;
+      startTimeMs = Date.now();
+      document.getElementById('arenaStatusText').textContent = 'Typing in progress — keep going!';
+
+      timerInterval = setInterval(() => {
+        timerSecondsLeft--;
+        updateTimerUI();
+        updateLiveStats();
+
+        if (timerSecondsLeft <= 0) {
+          finishActivity();
+        }
+      }, 1000);
+    }
+
+    function computeStats(typed) {
+      const target = currentLesson ? currentLesson.text : '';
+      let correct = 0;
+      let errors = 0;
+      for (let i = 0; i < typed.length; i++) {
+        if (typed[i] === target[i]) correct++;
+        else errors++;
+      }
+
+      const elapsedMinutes = startTimeMs
+        ? Math.max((Date.now() - startTimeMs) / 60000, 1 / 60)
+        : 1 / 60;
+
+      const rawWpm = Math.round((typed.length / 5) / elapsedMinutes);
+      const wpm = Math.max(0, Math.round((correct / 5) / elapsedMinutes));
+      const accuracy = typed.length > 0 ? Math.round((correct / typed.length) * 100) : 100;
+
+      return { total: typed.length, correct, errors, rawWpm, wpm, accuracy };
+    }
+
+    function updateLiveStats() {
+      const typed = document.getElementById('hiddenTypingInput').value;
+      const stats = computeStats(typed);
+      const targetLen = currentLesson ? currentLesson.text.length : 1;
+
+      document.getElementById('liveWpm').textContent = stats.wpm;
+      document.getElementById('liveAccuracy').textContent = `${stats.accuracy}%`;
+      document.getElementById('liveChars').textContent = stats.total;
+      document.getElementById('liveErrors').textContent = stats.errors;
+      document.getElementById('typingProgressBar').style.width = `${Math.min(100, (stats.total / targetLen) * 100)}%`;
+    }
+
+    function finishActivity() {
+      if (testFinished) return;
+      testFinished = true;
+      clearInterval(timerInterval);
+      timerInterval = null;
+
+      const input = document.getElementById('hiddenTypingInput');
+      input.disabled = true;
+
+      const stats = computeStats(input.value);
+      const studentName = signedInLearner ? signedInLearner.name : 'Guest Learner';
+      const studentId = signedInLearner ? signedInLearner.id : 'guest';
+      const adminNo = signedInLearner ? signedInLearner.adminNo : '—';
+      const className = signedInLearner ? signedInLearner.className : '—';
+
+      const nowStr = formatNow();
+      const record = {
+        id: 'res-' + Date.now(),
+        studentId,
+        studentName,
+        adminNo,
+        className,
+        activityId: currentLesson.id,
+        activityTitle: currentLesson.title,
+        durationSec: selectedDurationMinutes * 60,
+        wpm: stats.wpm,
+        accuracy: stats.accuracy,
+        errors: stats.errors,
+        correctChars: stats.correct,
+        totalChars: stats.total,
+        timestamp: nowStr
+      };
+
+      appData.results.unshift(record);
+      saveAppData();
+      if (lanMode) {
+        fetch('/api/results', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ result: record })
+        }).catch(() => {});
+      }
+
+      // Populate Completion Modal
+      document.getElementById('resFinalWpm').textContent = stats.wpm;
+      document.getElementById('resAccuracy').textContent = `${stats.accuracy}%`;
+      document.getElementById('resRawWpm').textContent = stats.rawWpm;
+      document.getElementById('resChars').textContent = stats.total;
+      document.getElementById('resErrors').textContent = stats.errors;
+      document.getElementById('resStudent').textContent = `${studentName} (${adminNo})`;
+      document.getElementById('resLesson').textContent = currentLesson.title;
+      document.getElementById('resDuration').textContent = `${selectedDurationMinutes} min`;
+      document.getElementById('resDate').textContent = nowStr;
+
+      document.getElementById('completionModal').classList.add('open');
+      document.getElementById('arenaStatusText').textContent = 'Finished! View your summary or click Restart.';
+      showToast('Score saved to Leaderboard!');
+    }
+
+    function closeCompletionModal() {
+      document.getElementById('completionModal').classList.remove('open');
+    }
+
+    // Typing Input Event Listeners
+    const hiddenInput = document.getElementById('hiddenTypingInput');
+    hiddenInput.addEventListener('paste', e => {
+      e.preventDefault();
+      showToast('Pasting is disabled during typing activities.');
+    });
+
+    hiddenInput.addEventListener('blur', () => {
+      document.getElementById('typingWrapper').classList.remove('focused');
+    });
+
+    hiddenInput.addEventListener('input', () => {
+      if (testFinished || !currentLesson) return;
+      if (!testStarted && hiddenInput.value.length > 0) {
+        startTimer();
+      }
+      if (hiddenInput.value.length > currentLesson.text.length) {
+        hiddenInput.value = hiddenInput.value.slice(0, currentLesson.text.length);
+      }
+
+      renderPassageCharacters(hiddenInput.value);
+      updateLiveStats();
+
+      if (hiddenInput.value.length >= currentLesson.text.length) {
+        finishActivity();
+      }
+    });
+
+    /* =====================================================================
+       VIRTUAL ON-SCREEN KEYBOARD HINT
+       ===================================================================== */
+    const KB_ROWS = [
+      ['1','2','3','4','5','6','7','8','9','0','-','='],
+      ['q','w','e','r','t','y','u','i','o','p'],
+      ['a','s','d','f','g','h','j','k','l',';','\''],
+      ['z','x','c','v','b','n','m',',','.','/'],
+      [' ']
+    ];
+
+    function buildVirtualKeyboard() {
+      const container = document.getElementById('virtualKeyboard');
+      container.innerHTML = KB_ROWS.map(row => `
+        <div class="kb-row">
+          ${row.map(k => {
+            const label = k === ' ' ? 'SPACE' : k.toUpperCase();
+            const cls = k === ' ' ? 'kb-key space' : 'kb-key';
+            return `<div class="${cls}" data-key="${k === ' ' ? 'SPACE' : k}">${label}</div>`;
+          }).join('')}
+        </div>
+      `).join('');
+    }
+
+    function toggleKeyboard() {
+      const checked = document.getElementById('toggleKeyboardHint').checked;
+      document.getElementById('keyboardCard').classList.toggle('visible', checked);
+      focusTypingInput();
+    }
+
+    function highlightNextKey(char) {
+      document.querySelectorAll('.kb-key.active-next').forEach(el => el.classList.remove('active-next'));
+      const label = document.getElementById('nextKeyLabel');
+      if (!char) {
+        label.textContent = 'DONE';
+        return;
+      }
+      const keyVal = char === ' ' ? 'SPACE' : char.toLowerCase();
+      label.textContent = char === ' ' ? 'SPACE' : char;
+      const el = document.querySelector(`.kb-key[data-key="${CSS.escape(keyVal)}"]`);
+      if (el) el.classList.add('active-next');
+    }
+
+    /* =====================================================================
+       2. LEADERBOARD / SCOREBOARD
+       ===================================================================== */
+    function populateLeaderboardFilters() {
+      const classSel = document.getElementById('lbFilterClass');
+      const prevClass = classSel.value;
+      classSel.innerHTML = '<option value="ALL">All Classes</option>';
+      appData.classes.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c;
+        opt.textContent = c;
+        classSel.appendChild(opt);
+      });
+      if (prevClass && [...classSel.options].some(o => o.value === prevClass)) classSel.value = prevClass;
+
+      const sel = document.getElementById('lbFilterLesson');
+      const prev = sel.value;
+      sel.innerHTML = '<option value="ALL">All Activities</option>';
+      appData.lessons.forEach(l => {
+        const opt = document.createElement('option');
+        opt.value = l.id;
+        opt.textContent = l.title;
+        sel.appendChild(opt);
+      });
+      if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+    }
+
+    function sortLeaderboard(key) {
+      if (lbSort.key === key) {
+        lbSort.dir = lbSort.dir === 'asc' ? 'desc' : 'asc';
+      } else {
+        lbSort.key = key;
+        lbSort.dir = (key === 'studentName' || key === 'adminNo' || key === 'className' || key === 'activityTitle') ? 'asc' : 'desc';
+      }
+      renderLeaderboard();
+    }
+
+    function renderLeaderboard() {
+      const classFilter = document.getElementById('lbFilterClass').value;
+      const lessonFilter = document.getElementById('lbFilterLesson').value;
+      const durFilter = document.getElementById('lbFilterDuration').value;
+
+      let rows = appData.results.filter(r => {
+        if (classFilter !== 'ALL' && r.className !== classFilter) return false;
+        if (lessonFilter !== 'ALL' && r.activityId !== lessonFilter) return false;
+        if (durFilter !== 'ALL' && String(Math.round(r.durationSec / 60)) !== durFilter) return false;
+        return true;
+      });
+
+      // Summary KPIs
+      document.getElementById('lbTotalTests').textContent = rows.length;
+      if (rows.length > 0) {
+        const topWpm = Math.max(...rows.map(r => r.wpm));
+        const avgWpm = Math.round(rows.reduce((s, r) => s + r.wpm, 0) / rows.length);
+        const avgAcc = Math.round(rows.reduce((s, r) => s + r.accuracy, 0) / rows.length);
+        document.getElementById('lbTopWpm').textContent = topWpm;
+        document.getElementById('lbAvgWpm').textContent = avgWpm;
+        document.getElementById('lbAvgAcc').textContent = `${avgAcc}%`;
+      } else {
+        document.getElementById('lbTopWpm').textContent = '0';
+        document.getElementById('lbAvgWpm').textContent = '0';
+        document.getElementById('lbAvgAcc').textContent = '0%';
+      }
+
+      // Sort rows
+      rows.sort((a, b) => {
+        let va = a[lbSort.key];
+        let vb = b[lbSort.key];
+        if (typeof va === 'string') {
+          return lbSort.dir === 'asc' ? va.localeCompare(vb) : vb.localeCompare(va);
+        }
+        return lbSort.dir === 'asc' ? va - vb : vb - va;
+      });
+
+      const tbody = document.getElementById('leaderboardTableBody');
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding: 2rem; color: var(--text-muted);">No results match this filter yet.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map((r, idx) => {
+        const rank = idx + 1;
+        const rankHtml = rank <= 3
+          ? `<span class="rank-badge rank-${rank}">${rank}</span>`
+          : `<span class="rank-badge rank-other">${rank}</span>`;
+        const accBadge = r.accuracy >= 95 ? 'badge-green' : r.accuracy >= 88 ? 'badge-amber' : 'badge-red';
+        return `
+          <tr>
+            <td>${rankHtml}</td>
+            <td><strong>${escapeHtml(r.studentName)}</strong></td>
+            <td class="font-mono text-xs">${escapeHtml(r.adminNo)}</td>
+            <td><span class="badge badge-gray">${escapeHtml(r.className)}</span></td>
+            <td>${escapeHtml(r.activityTitle)}</td>
+            <td>${Math.round(r.durationSec / 60)} min</td>
+            <td><strong style="color: var(--primary); font-family: var(--font-mono);">${r.wpm}</strong></td>
+            <td><span class="badge ${accBadge}">${r.accuracy}%</span></td>
+            <td>${r.errors}</td>
+            <td class="text-muted text-xs">${escapeHtml(r.timestamp)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    /* =====================================================================
+       3. TEACHER PORTAL — CLASSES, LEARNERS, ACTIVITIES EDITOR, EXPORT
+       ===================================================================== */
+    function renderTeacherClasses() {
+      document.getElementById('classesCount').textContent = appData.classes.length;
+      const tbody = document.getElementById('teacherClassesTableBody');
+      tbody.innerHTML = appData.classes.map(cls => {
+        const count = appData.students.filter(s => s.className === cls).length;
+        return `
+          <tr>
+            <td><strong>${escapeHtml(cls)}</strong></td>
+            <td><span class="badge badge-blue">${count} learner${count === 1 ? '' : 's'}</span></td>
+            <td>
+              <div class="flex-gap">
+                <button class="btn btn-secondary btn-sm" onclick="renameClass('${escapeHtml(cls).replace(/'/g, "\\'")}')">Rename</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteClass('${escapeHtml(cls).replace(/'/g, "\\'")}')">Delete</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Sync roster class filter dropdown
+      const rf = document.getElementById('rosterClassFilter');
+      if (rf) {
+        const prev = rf.value;
+        rf.innerHTML = '<option value="ALL">All Classes</option>';
+        appData.classes.forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c;
+          opt.textContent = c;
+          rf.appendChild(opt);
+        });
+        if (prev && [...rf.options].some(o => o.value === prev)) rf.value = prev;
+      }
+    }
+
+    function addClass(e) {
+      e.preventDefault();
+      const name = document.getElementById('newClassNameInput').value.trim();
+      if (!name) return;
+      if (appData.classes.some(c => c.toLowerCase() === name.toLowerCase())) {
+        showToast('Class already exists.');
+        return;
+      }
+      appData.classes.push(name);
+      saveAppData();
+      document.getElementById('newClassNameInput').value = '';
+      renderTeacherClasses();
+      renderTeacherStudents();
+      showToast(`Class "${name}" created.`);
+    }
+
+    function renameClass(oldName) {
+      const next = prompt(`Rename class "${oldName}" to:`, oldName);
+      if (!next) return;
+      const newName = next.trim();
+      if (!newName || newName === oldName) return;
+      if (appData.classes.some(c => c.toLowerCase() === newName.toLowerCase())) {
+        showToast('A class with that name already exists.');
+        return;
+      }
+      const idx = appData.classes.indexOf(oldName);
+      if (idx !== -1) appData.classes[idx] = newName;
+      appData.students.forEach(s => { if (s.className === oldName) s.className = newName; });
+      appData.results.forEach(r => { if (r.className === oldName) r.className = newName; });
+      if (signedInLearner && signedInLearner.className === oldName) signedInLearner.className = newName;
+      saveAppData();
+      renderTeacherClasses();
+      renderTeacherStudents();
+      showToast(`Renamed "${oldName}" to "${newName}".`);
+    }
+
+    function deleteClass(name) {
+      if (appData.classes.length <= 1) {
+        showToast('At least one class must remain.');
+        return;
+      }
+      const inClass = appData.students.filter(s => s.className === name);
+      if (inClass.length > 0) {
+        const fallback = appData.classes.find(c => c !== name);
+        const ok = confirm(`"${name}" has ${inClass.length} learner(s). Move them to "${fallback}" and delete "${name}"?`);
+        if (!ok) return;
+        inClass.forEach(s => { s.className = fallback; });
+      }
+      appData.classes = appData.classes.filter(c => c !== name);
+      saveAppData();
+      renderTeacherClasses();
+      renderTeacherStudents();
+      showToast(`Class "${name}" deleted.`);
+    }
+
+    function updateActivityEditorStats() {
+      const text = document.getElementById('lessonTextInput').value;
+      const chars = text.length;
+      const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+      const estMins = (words / 30).toFixed(1);
+      document.getElementById('editorStatsBar').textContent = `${chars} characters • ${words} words • Est. typing time (30 WPM): ${estMins} min`;
+      document.getElementById('activityEditorPreview').textContent = text || 'Start typing above to preview how this activity will appear to learners...';
+    }
+
+    function cleanPassageWhitespace() {
+      const el = document.getElementById('lessonTextInput');
+      el.value = el.value.replace(/\s+/g, ' ').trim();
+      updateActivityEditorStats();
+      showToast('Extra whitespace cleaned.');
+    }
+
+    function normalizePassageQuotes() {
+      const el = document.getElementById('lessonTextInput');
+      el.value = el.value
+        .replace(/[\u2018\u2019]/g, "'")
+        .replace(/[\u201C\u201D]/g, '"')
+        .replace(/[\u2013\u2014]/g, '-')
+        .replace(/\u2026/g, '...');
+      updateActivityEditorStats();
+      showToast('Smart quotes converted to plain ASCII.');
+    }
+
+    function renderTeacherLessons() {
+      document.getElementById('lessonsCount').textContent = appData.lessons.length;
+      const list = document.getElementById('teacherLessonsList');
+      list.innerHTML = appData.lessons.map(l => `
+        <div style="border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 0.85rem; background: var(--bg-surface);">
+          <div class="flex-between" style="margin-bottom: 0.35rem;">
+            <strong>${escapeHtml(l.title)}</strong>
+            <div class="flex-gap">
+              <span class="badge badge-blue">${escapeHtml(l.category)}</span>
+              <span class="badge badge-amber">${escapeHtml(l.difficulty)}</span>
+              <span class="badge badge-gray">${Math.round((l.defaultDuration || 60) / 60)}m</span>
+            </div>
+          </div>
+          <p class="text-xs text-muted font-mono" style="margin-bottom: 0.65rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+            ${escapeHtml(l.text)}
+          </p>
+          <div class="flex-gap">
+            <button class="btn btn-secondary btn-sm" onclick="editLesson('${l.id}')">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteLesson('${l.id}')">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function saveLesson(e) {
+      e.preventDefault();
+      const id = document.getElementById('editLessonId').value;
+      const title = document.getElementById('lessonTitleInput').value.trim();
+      const category = document.getElementById('lessonCategoryInput').value;
+      const difficulty = document.getElementById('lessonDifficultyInput').value;
+      const defaultDuration = Number(document.getElementById('lessonDurationInput').value);
+      const text = document.getElementById('lessonTextInput').value.trim().replace(/\s+/g, ' ');
+
+      if (!title || !text) return;
+
+      if (id) {
+        const idx = appData.lessons.findIndex(l => l.id === id);
+        if (idx !== -1) {
+          appData.lessons[idx] = { id, title, category, difficulty, defaultDuration, text };
+          showToast('Activity updated');
+        }
+      } else {
+        appData.lessons.push({
+          id: 'act-' + Date.now(),
+          title,
+          category,
+          difficulty,
+          defaultDuration,
+          text
+        });
+        showToast('New activity created');
+      }
+
+      saveAppData();
+      resetLessonForm();
+      renderTeacherLessons();
+    }
+
+    function editLesson(id) {
+      const l = appData.lessons.find(item => item.id === id);
+      if (!l) return;
+      document.getElementById('lessonFormTitle').textContent = 'Edit Typing Activity';
+      document.getElementById('editLessonId').value = l.id;
+      document.getElementById('lessonTitleInput').value = l.title;
+      document.getElementById('lessonCategoryInput').value = l.category;
+      document.getElementById('lessonDifficultyInput').value = l.difficulty || 'Beginner';
+      document.getElementById('lessonDurationInput').value = String(l.defaultDuration || 60);
+      document.getElementById('lessonTextInput').value = l.text;
+      updateActivityEditorStats();
+    }
+
+    function deleteLesson(id) {
+      if (appData.lessons.length <= 1) {
+        showToast('At least one activity is required.');
+        return;
+      }
+      if (!confirm('Delete this typing activity?')) return;
+      appData.lessons = appData.lessons.filter(l => l.id !== id);
+      saveAppData();
+      renderTeacherLessons();
+      showToast('Activity removed');
+    }
+
+    function resetLessonForm() {
+      document.getElementById('lessonFormTitle').textContent = 'Create New Typing Activity';
+      document.getElementById('editLessonId').value = '';
+      document.getElementById('lessonForm').reset();
+      updateActivityEditorStats();
+    }
+
+    function togglePinVisibility(id) {
+      if (visiblePins.has(id)) visiblePins.delete(id);
+      else visiblePins.add(id);
+      renderTeacherStudents();
+    }
+
+    function renderTeacherStudents() {
+      const search = (document.getElementById('rosterSearchInput')?.value || '').trim().toLowerCase();
+      const classFilter = document.getElementById('rosterClassFilter')?.value || 'ALL';
+
+      const filtered = appData.students.filter(s => {
+        if (classFilter !== 'ALL' && s.className !== classFilter) return false;
+        if (search && !s.name.toLowerCase().includes(search) && !s.adminNo.toLowerCase().includes(search)) return false;
+        return true;
+      });
+
+      document.getElementById('studentsCount').textContent = `${filtered.length} / ${appData.students.length}`;
+      const tbody = document.getElementById('teacherStudentsTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:1.5rem; color:var(--text-muted);">No learners found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(s => {
+        const sResults = appData.results.filter(r => r.studentId === s.id);
+        const bestWpm = sResults.length > 0 ? Math.max(...sResults.map(r => r.wpm)) : '—';
+        const pinShown = visiblePins.has(s.id);
+        const classOpts = appData.classes.map(c => `<option value="${escapeHtml(c)}" ${c === s.className ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('');
+        return `
+          <tr>
+            <td class="font-mono text-xs">${escapeHtml(s.adminNo)}</td>
+            <td><strong>${escapeHtml(s.name)}</strong></td>
+            <td>
+              <select class="form-control" style="padding:0.25rem 0.45rem; font-size:0.8rem; width:auto;" onchange="quickMoveLearner('${s.id}', this.value)">
+                ${classOpts}
+              </select>
+            </td>
+            <td class="pin-cell">
+              ${pinShown ? escapeHtml(s.pin) : '••••'}
+              <button class="btn btn-secondary btn-sm" style="padding:0.15rem 0.35rem; margin-left:0.25rem;" onclick="togglePinVisibility('${s.id}')" title="Show/Hide PIN">${pinShown ? '🙈' : '👁️'}</button>
+            </td>
+            <td>${sResults.length}</td>
+            <td><strong style="color: var(--primary);">${bestWpm}</strong></td>
+            <td>
+              <div class="flex-gap">
+                <button class="btn btn-secondary btn-sm" onclick="openEditLearnerModal('${s.id}')">Edit</button>
+                <button class="btn btn-secondary btn-sm" onclick="viewStudentHistory('${s.id}')">History</button>
+                <button class="btn btn-danger btn-sm" onclick="removeStudent('${s.id}')">Delete</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openAddLearnerModal() {
+      document.getElementById('learnerModalTitle').textContent = 'Add Learner';
+      document.getElementById('editLearnerId').value = '';
+      document.getElementById('modalLearnerName').value = '';
+      document.getElementById('modalLearnerAdminNo').value = '';
+      document.getElementById('modalLearnerPin').value = generateRandomPin();
+      const clsSel = document.getElementById('modalLearnerClass');
+      clsSel.innerHTML = appData.classes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      document.getElementById('learnerModal').classList.add('open');
+    }
+
+    function openEditLearnerModal(id) {
+      const s = appData.students.find(item => item.id === id);
+      if (!s) return;
+      document.getElementById('learnerModalTitle').textContent = 'Edit Learner Account';
+      document.getElementById('editLearnerId').value = s.id;
+      document.getElementById('modalLearnerName').value = s.name;
+      document.getElementById('modalLearnerAdminNo').value = s.adminNo;
+      document.getElementById('modalLearnerPin').value = s.pin;
+      const clsSel = document.getElementById('modalLearnerClass');
+      clsSel.innerHTML = appData.classes.map(c => `<option value="${escapeHtml(c)}" ${c === s.className ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('');
+      document.getElementById('learnerModal').classList.add('open');
+    }
+
+    function closeLearnerModal() {
+      document.getElementById('learnerModal').classList.remove('open');
+    }
+
+    function saveLearnerForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('editLearnerId').value;
+      const name = document.getElementById('modalLearnerName').value.trim();
+      const adminNo = document.getElementById('modalLearnerAdminNo').value.trim();
+      const className = document.getElementById('modalLearnerClass').value;
+      const pin = document.getElementById('modalLearnerPin').value.trim();
+
+      if (!/^\d{4}$/.test(pin)) {
+        showToast('PIN must be exactly 4 digits.');
+        return;
+      }
+
+      const duplicate = appData.students.find(s => s.adminNo.toLowerCase() === adminNo.toLowerCase() && s.id !== id);
+      if (duplicate) {
+        showToast('A learner with this Admin No. already exists.');
+        return;
+      }
+
+      if (id) {
+        const idx = appData.students.findIndex(s => s.id === id);
+        if (idx !== -1) {
+          appData.students[idx] = { id, name, adminNo, className, pin };
+          if (signedInLearner && signedInLearner.id === id) signedInLearner = appData.students[idx];
+          showToast('Learner account updated.');
+        }
+      } else {
+        appData.students.push({ id: 'stu-' + Date.now(), name, adminNo, className, pin });
+        showToast('Learner added to class list.');
+      }
+
+      saveAppData();
+      closeLearnerModal();
+      renderTeacherClasses();
+      renderTeacherStudents();
+    }
+
+    function quickMoveLearner(studentId, newClass) {
+      const s = appData.students.find(item => item.id === studentId);
+      if (!s || s.className === newClass) return;
+      s.className = newClass;
+      if (signedInLearner && signedInLearner.id === studentId) signedInLearner.className = newClass;
+      saveAppData();
+      renderTeacherClasses();
+      showToast(`Moved ${s.name} to ${newClass}.`);
+    }
+
+    function removeStudent(id) {
+      const s = appData.students.find(item => item.id === id);
+      if (!s) return;
+      if (!confirm(`Delete learner account for ${s.name} (${s.adminNo})?`)) return;
+      appData.students = appData.students.filter(item => item.id !== id);
+      if (signedInLearner && signedInLearner.id === id) signedInLearner = null;
+      saveAppData();
+      renderTeacherClasses();
+      renderTeacherStudents();
+      showToast('Learner removed.');
+    }
+
+    function viewStudentHistory(studentId) {
+      const student = appData.students.find(s => s.id === studentId);
+      if (!student) return;
+      const box = document.getElementById('studentHistoryBox');
+      document.getElementById('studentHistoryTitle').textContent = `History: ${student.name} (${student.adminNo}) — ${student.className}`;
+      const history = appData.results.filter(r => r.studentId === studentId);
+      const tbody = document.getElementById('studentHistoryTableBody');
+
+      if (history.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color: var(--text-muted); padding: 1.25rem;">No attempts recorded yet for this learner.</td></tr>`;
+      } else {
+        tbody.innerHTML = history.map(r => `
+          <tr>
+            <td class="text-xs text-muted">${escapeHtml(r.timestamp)}</td>
+            <td>${escapeHtml(r.activityTitle)}</td>
+            <td>${Math.round(r.durationSec / 60)} min</td>
+            <td><strong style="color: var(--primary);">${r.wpm}</strong></td>
+            <td>${r.accuracy}%</td>
+            <td>${r.errors}</td>
+          </tr>
+        `).join('');
+      }
+      box.style.display = 'block';
+    }
+
+    function exportResultsCSV() {
+      const headers = ['Admin No.', 'Learner Name', 'Class', 'Activity', 'Duration (sec)', 'WPM', 'Accuracy %', 'Errors', 'Correct Chars', 'Total Chars', 'Date'];
+      const lines = [headers.join(',')];
+
+      appData.results.forEach(r => {
+        const row = [
+          r.adminNo, r.studentName, r.className, r.activityTitle,
+          r.durationSec, r.wpm, r.accuracy, r.errors, r.correctChars, r.totalChars, r.timestamp
+        ].map(v => `"${String(v).replace(/"/g, '""')}"`);
+        lines.push(row.join(','));
+      });
+
+      downloadFile(lines.join('\n'), `typing_results_${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8;');
+      showToast('CSV Gradebook exported');
+    }
+
+    function exportRosterCSV() {
+      const headers = ['Admin No.', 'Full Name', 'Class', '4-Digit PIN'];
+      const lines = [headers.join(',')];
+      appData.students.forEach(s => {
+        lines.push([s.adminNo, s.name, s.className, s.pin].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+      });
+      downloadFile(lines.join('\n'), `class_roster_${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8;');
+      showToast('Roster CSV exported');
+    }
+
+    function exportBackupJSON() {
+      downloadFile(JSON.stringify(appData, null, 2), `typecraft_lan_backup_${new Date().toISOString().slice(0, 10)}.json`, 'application/json');
+      showToast('JSON Backup exported');
+    }
+
+    function importBackupJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed && Array.isArray(parsed.classes) && Array.isArray(parsed.lessons) && Array.isArray(parsed.students) && Array.isArray(parsed.results)) {
+            appData = parsed;
+            if (!appData.teacherPin) appData.teacherPin = DEFAULT_TEACHER_PIN;
+            saveAppData();
+            renderTeacherClasses();
+            renderTeacherLessons();
+            renderTeacherStudents();
+            populateArenaDropdowns();
+            showToast('Backup restored successfully!');
+          } else {
+            showToast('Invalid backup file structure.');
+          }
+        } catch (err) {
+          showToast('Could not parse JSON backup file.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function resetDemoData() {
+      if (!confirm('Reset all data to default sample classes, learners, activities, and scores?')) return;
+      appData = {
+        teacherPin: DEFAULT_TEACHER_PIN,
+        classes: [...DEFAULT_CLASSES],
+        lessons: JSON.parse(JSON.stringify(DEFAULT_LESSONS)),
+        students: JSON.parse(JSON.stringify(DEFAULT_STUDENTS)),
+        results: JSON.parse(JSON.stringify(DEFAULT_RESULTS))
+      };
+      signedInLearner = null;
+      saveAppData();
+      renderTeacherClasses();
+      renderTeacherLessons();
+      renderTeacherStudents();
+      populateArenaDropdowns();
+      showToast('Demo data restored');
+    }
+
+    function downloadFile(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /* =====================================================================
+       INITIALIZE ON LOAD
+       ===================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      buildVirtualKeyboard();
+      populateArenaDropdowns();
+      populateLeaderboardFilters();
+      renderLeaderboard();
+      initLanConnection();
+    });
+  </script>
+</body>
+</html>

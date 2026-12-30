@@ -1,0 +1,84 @@
+{
+  "version": "1.0",
+  "drives": {
+    "C:": {
+      "label": "Local Disk (C:)",
+      "type": "hdd",
+      "mounted": true,
+      "children": {
+        "Users": {
+          "type": "folder",
+          "children": {
+            "Learner": {
+              "type": "folder",
+              "children": {
+                "Documents": {
+                  "type": "folder",
+                  "children": {
+                    "Resume.docx": {
+                      "type": "file",
+                      "app": "word",
+                      "size": "18 KB",
+                      "content": "Learner Resume\n\nObjective:\nComplete digital literacy & Windows 11 lab tasks.\n\nSkills:\n- Word & Excel\n- C:, S:, F: File Management\n- Microsoft Print to PDF\n- OneDrive Sync"
+                    },
+                    "Budget_2026.xlsx": {
+                      "type": "file",
+                      "app": "excel",
+                      "size": "24 KB",
+                      "content": "[[\"Category\",\"Jan\",\"Feb\",\"Mar\"],[\"Lab Fee\",\"50\",\"50\",\"50\"],[\"Printing\",\"12\",\"15\",\"10\"]]"
+                    },
+                    "Notes.txt": {
+                      "type": "file",
+                      "app": "notepad",
+                      "size": "2 KB",
+                      "content": "Checklist:\n1. Back up Budget_2026.xlsx to F:\n2. Save Resume.docx to OneDrive\n3. Export PDF via Word Print dialog"
+                    }
+                  }
+                },
+                "Desktop": {
+                  "type": "folder",
+                  "children": {}
+                },
+                "Downloads": {
+                  "type": "folder",
+                  "children": {
+                    "Welcome_Guide.docx": {
+                      "type": "file",
+                      "app": "word",
+                      "size": "12 KB",
+                      "content": "Welcome Guide\n\nTry Edge to download a sample file, then move it to Documents or F:."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "S:": {
+      "label": "Shared Network (S:)",
+      "type": "network",
+      "mounted": true,
+      "children": {
+        "Team_Projects": {
+          "type": "folder",
+          "children": {
+            "Lab_Brief.txt": {
+              "type": "file",
+              "app": "notepad",
+              "size": "4 KB",
+              "content": "Shared folder instructions for Grade 10/11 learners."
+            }
+          }
+        }
+      }
+    },
+    "F:": {
+      "label": "USB Drive (F:)",
+      "type": "usb",
+      "mounted": true,
+      "children": {}
+    }
+  }
+}

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teacher Progress Monitor — Win11 Sim</title>
+  <style>
+    body { font-family: "Segoe UI", system-ui, sans-serif; margin: 24px; background: #0f172a; color: #e2e8f0; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; align-items: center; }
+    input, button { padding: 8px 12px; border-radius: 6px; border: 1px solid #334155; background: #1e293b; color: #f8fafc; }
+    button { cursor: pointer; background: #0284c7; border-color: #0284c7; font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; background: #1e293b; border-radius: 8px; overflow: hidden; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid #334155; text-align: left; font-size: 13px; }
+    th { background: #0f172a; color: #94a3b8; }
+    .warn { color: #fbbf24; font-weight: 600; }
+    .ok { color: #4ade80; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h1>Teacher Student Progress Monitor</h1>
+  <div class="toolbar">
+    <input id="filter-input" placeholder="Filter by Admin No, name, or PC..." />
+    <label class="btn" style="background:#334155;cursor:pointer;">
+      Load JSON Reports <input id="file-picker" type="file" accept=".json" multiple hidden />
+    </label>
+    <button id="refresh-btn">Refresh Server Submissions</button>
+    <button id="export-csv-btn">Export Summary CSV</button>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Admin No</th>
+        <th>Student</th>
+        <th>PC Workstation</th>
+        <th>Assigned PC</th>
+        <th>Missions</th>
+        <th>PDFs</th>
+        <th>Tasks Killed</th>
+        <th>Pwd Changed</th><th>Chrome Guardrail</th><th>CMD Net</th>
+        <th>Updated</th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <script>
+    let records = [];
+    function render() {
+      const q = document.getElementById('filter-input').value.trim().toLowerCase();
+      const filtered = records.filter(r =>
+        [r.adminNo, r.studentName, r.workstation, r.assignedPc].join(' ').toLowerCase().includes(q)
+      );
+      document.getElementById('rows').innerHTML = filtered.map(r => {
+        const done = (r.missions || []).filter(m => m.done).length;
+        const total = (r.missions || []).length;
+        const mismatch = r.assignedPc && r.workstation && r.assignedPc.toUpperCase() !== r.workstation.toUpperCase();
+        return `<tr>
+          <td><strong>${r.adminNo || ''}</strong></td>
+          <td>${r.studentName || ''}</td>
+          <td class="${mismatch ? 'warn' : ''}">${r.workstation || ''}${mismatch ? ' (Mismatch)' : ''}</td>
+          <td>${r.assignedPc || '-'}</td>
+          <td class="${done === total && total > 0 ? 'ok' : ''}">${done}/${total}</td>
+          <td>${r.metrics?.printedPdfCount ?? 0}</td>
+          <td>${r.metrics?.tasksKilled ?? 0}</td>
+          <td>${r.metrics?.passwordChanged ? 'Yes' : 'No'}</td><td>${r.browserTelemetry?.chromeViolation ? 'VIOLATION' : (r.browserTelemetry?.chromeOnboardingDone ? 'OK' : '-')}</td><td>${(r.cmdTelemetry?.commandsUsed || []).filter(c => ['ping','tracert','ipconfig'].includes(c)).length}/3</td>
+          <td>${r.exportedAt || ''}</td>
+        </tr>`;
+      }).join('');
+    }
+    async function loadServerSubmissions() {
+      try {
+        const res = await fetch('/api/submissions', { cache: 'no-store' });
+        if (!res.ok) return;
+        records = await res.json();
+        render();
+      } catch {}
+    }
+    document.getElementById('filter-input').oninput = render;
+    document.getElementById('refresh-btn').onclick = loadServerSubmissions;
+    document.getElementById('file-picker').onchange = async (e) => {
+      for (const f of e.target.files) {
+        try {
+          const data = JSON.parse(await f.text());
+          records.push(data);
+        } catch {}
+      }
+      render();
+    };
+    document.getElementById('export-csv-btn').onclick = () => {
+      const header = ['adminNo','studentName','workstation','assignedPc','completed','total','exportedAt'];
+      const lines = [header.join(','), ...records.map(r => {
+        const done = (r.missions || []).filter(m => m.done).length;
+        const total = (r.missions || []).length;
+        return [r.adminNo, r.studentName, r.workstation, r.assignedPc || '', done, total, r.exportedAt || ''].join(',');
+      })];
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'class_progress.csv';
+      a.click();
+    };
+    loadServerSubmissions();
+  </script>
+</body>
+</html>

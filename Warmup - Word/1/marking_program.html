@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>W01: KZN Trail Notice — Automated DOCX Marker</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #1e3a5f;
+      --primary-hover: #152b47;
+      --accent: #2b6cb0;
+      --border: #d8dee9;
+      --text: #1f2937;
+      --muted: #64748b;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --bad-bg: #fee2e2;
+      --bad-text: #991b1b;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 20px 28px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+    header h1 {
+      margin: 0 0 4px;
+      font-size: 1.45rem;
+      font-weight: 700;
+    }
+    header p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: #cbd5e1;
+    }
+    main {
+      max-width: 1200px;
+      margin: 24px auto;
+      padding: 0 20px 48px;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .upload-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary {
+      background: #fff;
+      color: var(--primary);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { background: #f1f5f9; }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    input[type="file"] { display: none; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .stat-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .stat-value {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 2px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+    th {
+      background: #f8fafc;
+      color: var(--primary);
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+    }
+    tr:hover td { background: #f8fafc; }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .badge-bad { background: var(--bad-bg); color: var(--bad-text); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .pct-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 120px;
+    }
+    .pct-bar {
+      flex: 1;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .pct-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.2s ease;
+    }
+    .pct-fill.full { background: #16a34a; }
+    .pct-fill.mid { background: #d97706; }
+    .pct-fill.low { background: #dc2626; }
+    .table-wrap { overflow-x: auto; }
+    .hint {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+    }
+    .criteria-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 8px 18px;
+      margin: 10px 0 0;
+      padding-left: 18px;
+      font-size: 0.86rem;
+      color: #334155;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>W01: KZN Trail Notice — Folder Marking Program</h1>
+    <p>Offline browser-based marker for Grade 8 Word warm-up submissions (.docx named by learner admin number)</p>
+  </header>
+
+  <main>
+    <div class="panel">
+      <div class="controls">
+        <div class="upload-group">
+          <label class="btn btn-primary" for="folderInput">Select Submission Folder</label>
+          <input id="folderInput" type="file" webkitdirectory directory multiple />
+          <label class="btn btn-secondary" for="filesInput">Or Select Individual .docx Files</label>
+          <input id="filesInput" type="file" accept=".docx" multiple />
+        </div>
+        <div>
+          <button id="exportBtn" class="btn btn-secondary" disabled>Export Results to CSV</button>
+          <button id="clearBtn" class="btn btn-secondary" disabled>Clear</button>
+        </div>
+      </div>
+      <div class="hint" id="statusMsg">
+        Select a folder containing learner <code>.docx</code> files (e.g., <code>12345.docx</code>, <code>12346.docx</code>). Everything runs locally on your computer — no internet connection required.
+      </div>
+    </div>
+
+    <div class="stats" id="statsBar" style="display:none;">
+      <div class="stat-card">
+        <div class="stat-label">Submissions Found</div>
+        <div class="stat-value" id="statCount">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Class Average</div>
+        <div class="stat-value" id="statAvg">0%</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">100% Complete</div>
+        <div class="stat-value" id="statPerfect">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Read Errors</div>
+        <div class="stat-value" id="statErrors">0</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="table-wrap">
+        <table id="resultsTable">
+          <thead>
+            <tr>
+              <th>Admin No (Filename)</th>
+              <th>Completion (%)</th>
+              <th>T1: Title 16 pt</th>
+              <th>T2: Title Bold</th>
+              <th>T3: Title Centered</th>
+              <th>T4: Body 11 pt</th>
+              <th>T5: Date Right-Aligned</th>
+              <th>T6: No Blank Lines</th>
+              <th>Overall Status</th>
+            </tr>
+          </thead>
+          <tbody id="resultsBody">
+            <tr>
+              <td colspan="9" class="empty-state">No folder loaded yet. Click <strong>Select Submission Folder</strong> above to begin marking.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <strong>Marking Criteria Checked Automatically inside <code>word/document.xml</code></strong>
+      <ul class="criteria-list">
+        <li><strong>T1 — Title 16 pt:</strong> First non-empty paragraph has font size <code>16 pt</code> (<code>w:sz="32"</code>).</li>
+        <li><strong>T2 — Title Bold:</strong> First non-empty paragraph has bold formatting enabled (<code>&lt;w:b/&gt;</code>).</li>
+        <li><strong>T3 — Title Centered:</strong> First non-empty paragraph is center-aligned (<code>w:jc="center"</code>).</li>
+        <li><strong>T4 — Body 11 pt:</strong> At least one body paragraph is formatted at <code>11 pt</code> (<code>w:sz="22"</code>).</li>
+        <li><strong>T5 — Date Right-Aligned:</strong> Last non-empty paragraph (date line) is right-aligned (<code>w:jc="right"</code>).</li>
+        <li><strong>T6 — No Blank Lines:</strong> Zero empty paragraphs between the first and last lines of text.</li>
+      </ul>
+    </div>
+  </main>
+
+  <script>
+    const TASKS = [
+      { key: "t1", label: "T1: Title 16 pt" },
+      { key: "t2", label: "T2: Title Bold" },
+      { key: "t3", label: "T3: Title Centered" },
+      { key: "t4", label: "T4: Body 11 pt" },
+      { key: "t5", label: "T5: Date Right-Aligned" },
+      { key: "t6", label: "T6: No Blank Lines" }
+    ];
+
+    let currentResults = [];
+
+    const folderInput = document.getElementById("folderInput");
+    const filesInput = document.getElementById("filesInput");
+    const exportBtn = document.getElementById("exportBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const statusMsg = document.getElementById("statusMsg");
+    const resultsBody = document.getElementById("resultsBody");
+    const statsBar = document.getElementById("statsBar");
+
+    folderInput.addEventListener("change", (e) => handleFiles(e.target.files));
+    filesInput.addEventListener("change", (e) => handleFiles(e.target.files));
+    exportBtn.addEventListener("click", exportCSV);
+    clearBtn.addEventListener("click", clearAll);
+
+    // Pure-JS minimal ZIP reader using native browser DecompressionStream (works 100% offline)
+    async function extractDocumentXml(arrayBuffer) {
+      const view = new DataView(arrayBuffer);
+      const bytes = new Uint8Array(arrayBuffer);
+
+      // Locate End of Central Directory (EOCD) signature 0x06054b50
+      let eocdOffset = -1;
+      for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65558); i--) {
+        if (view.getUint32(i, true) === 0x06054b50) {
+          eocdOffset = i;
+          break;
+        }
+      }
+      if (eocdOffset === -1) throw new Error("Not a valid .docx (ZIP) file.");
+
+      const cdCount = view.getUint16(eocdOffset + 10, true);
+      let cdOffset = view.getUint32(eocdOffset + 16, true);
+      const decoder = new TextDecoder("utf-8");
+
+      for (let i = 0; i < cdCount; i++) {
+        if (view.getUint32(cdOffset, true) !== 0x02014b50) break;
+        const method = view.getUint16(cdOffset + 10, true);
+        const compSize = view.getUint32(cdOffset + 20, true);
+        const nameLen = view.getUint16(cdOffset + 28, true);
+        const extraLen = view.getUint16(cdOffset + 30, true);
+        const commentLen = view.getUint16(cdOffset + 32, true);
+        const localOffset = view.getUint32(cdOffset + 42, true);
+        const fileName = decoder.decode(bytes.subarray(cdOffset + 46, cdOffset + 46 + nameLen));
+
+        if (fileName === "word/document.xml") {
+          const localNameLen = view.getUint16(localOffset + 26, true);
+          const localExtraLen = view.getUint16(localOffset + 28, true);
+          const dataStart = localOffset + 30 + localNameLen + localExtraLen;
+          const compData = bytes.subarray(dataStart, dataStart + compSize);
+
+          if (method === 0) {
+            return decoder.decode(compData);
+          } else if (method === 8) {
+            const ds = new DecompressionStream("deflate-raw");
+            const writer = ds.writable.getWriter();
+            writer.write(compData);
+            writer.close();
+            const buf = await new Response(ds.readable).arrayBuffer();
+            return decoder.decode(buf);
+          } else {
+            throw new Error("Unsupported ZIP compression method: " + method);
+          }
+        }
+        cdOffset += 46 + nameLen + extraLen + commentLen;
+      }
+      throw new Error("word/document.xml not found inside .docx.");
+    }
+
+    function getParagraphText(p) {
+      const texts = p.getElementsByTagNameNS("*", "t");
+      let out = "";
+      for (let i = 0; i < texts.length; i++) out += texts[i].textContent || "";
+      return out.trim();
+    }
+
+    function getParagraphAlignment(p) {
+      const pPr = p.getElementsByTagNameNS("*", "pPr")[0];
+      if (!pPr) return null;
+      const jc = pPr.getElementsByTagNameNS("*", "jc")[0];
+      if (!jc) return null;
+      return jc.getAttribute("w:val") || jc.getAttribute("val");
+    }
+
+    function hasFontSize(p, targetHalfPts) {
+      const szNodes = p.getElementsByTagNameNS("*", "sz");
+      for (let i = 0; i < szNodes.length; i++) {
+        const val = szNodes[i].getAttribute("w:val") || szNodes[i].getAttribute("val");
+        if (val === String(targetHalfPts)) return true;
+      }
+      return false;
+    }
+
+    function isBold(p) {
+      const runs = p.getElementsByTagNameNS("*", "r");
+      for (let i = 0; i < runs.length; i++) {
+        const rPr = runs[i].getElementsByTagNameNS("*", "rPr")[0];
+        if (!rPr) continue;
+        const b = rPr.getElementsByTagNameNS("*", "b")[0];
+        if (b) {
+          const val = b.getAttribute("w:val") || b.getAttribute("val");
+          if (val !== "0" && val !== "false") return true;
+        }
+      }
+      const pPr = p.getElementsByTagNameNS("*", "pPr")[0];
+      if (pPr) {
+        const b = pPr.getElementsByTagNameNS("*", "b")[0];
+        if (b) {
+          const val = b.getAttribute("w:val") || b.getAttribute("val");
+          if (val !== "0" && val !== "false") return true;
+        }
+      }
+      return false;
+    }
+
+    function evaluateDocument(xmlStr) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(xmlStr, "application/xml");
+      const allParas = Array.from(doc.getElementsByTagNameNS("*", "p"));
+
+      const nonEmptyIndices = [];
+      allParas.forEach((p, idx) => {
+        if (getParagraphText(p).length > 0) nonEmptyIndices.push(idx);
+      });
+
+      if (nonEmptyIndices.length === 0) {
+        return {
+          t1: false, t2: false, t3: false, t4: false, t5: false, t6: false,
+          pct: 0, overall: "Incomplete"
+        };
+      }
+
+      const firstIdx = nonEmptyIndices[0];
+      const lastIdx = nonEmptyIndices[nonEmptyIndices.length - 1];
+      const titleP = allParas[firstIdx];
+      const dateP = allParas[lastIdx];
+
+      // Body paragraphs between first and last (or all non-empty if only 2)
+      const bodyParas = nonEmptyIndices.length >= 3
+        ? nonEmptyIndices.slice(1, -1).map(i => allParas[i])
+        : [allParas[Math.min(1, nonEmptyIndices.length - 1)]];
+
+      // Blank paragraphs strictly between first and last non-empty lines
+      let blankCount = 0;
+      for (let i = firstIdx + 1; i < lastIdx; i++) {
+        if (getParagraphText(allParas[i]).length === 0) blankCount++;
+      }
+
+      const t1 = hasFontSize(titleP, 32); // 16 pt
+      const t2 = isBold(titleP);
+      const t3 = getParagraphAlignment(titleP) === "center";
+      const t4 = bodyParas.some(p => hasFontSize(p, 22)); // 11 pt
+      const t5 = getParagraphAlignment(dateP) === "right";
+      const t6 = blankCount === 0;
+
+      const checks = [t1, t2, t3, t4, t5, t6];
+      const passed = checks.filter(Boolean).length;
+      const pct = Math.round((passed / checks.length) * 100);
+
+      return {
+        t1, t2, t3, t4, t5, t6,
+        pct,
+        overall: pct === 100 ? "Complete" : "Incomplete"
+      };
+    }
+
+    async function handleFiles(fileList) {
+      const files = Array.from(fileList).filter(f => f.name.toLowerCase().endsWith(".docx") && !f.name.startsWith("~$"));
+      if (files.length === 0) {
+        statusMsg.textContent = "No .docx files found in the selected folder.";
+        return;
+      }
+
+      files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+      statusMsg.textContent = `Processing ${files.length} file(s)...`;
+      currentResults = [];
+
+      for (const file of files) {
+        const adminNo = file.name.replace(/\.docx$/i, "");
+        try {
+          const buf = await file.arrayBuffer();
+          const xml = await extractDocumentXml(buf);
+          const evalRes = evaluateDocument(xml);
+          currentResults.push({ adminNo, fileName: file.name, error: null, ...evalRes });
+        } catch (err) {
+          currentResults.push({
+            adminNo,
+            fileName: file.name,
+            error: err.message || "Could not read file",
+            t1: false, t2: false, t3: false, t4: false, t5: false, t6: false,
+            pct: 0,
+            overall: "Incomplete"
+          });
+        }
+      }
+
+      renderResults();
+      statusMsg.textContent = `Finished marking ${files.length} submission(s).`;
+    }
+
+    function stateBadge(ok) {
+      return ok
+        ? '<span class="badge badge-ok">Complete</span>'
+        : '<span class="badge badge-bad">Incomplete</span>';
+    }
+
+    function renderResults() {
+      resultsBody.innerHTML = "";
+      if (currentResults.length === 0) {
+        resultsBody.innerHTML = '<tr><td colspan="9" class="empty-state">No results to display.</td></tr>';
+        statsBar.style.display = "none";
+        exportBtn.disabled = true;
+        clearBtn.disabled = true;
+        return;
+      }
+
+      let sumPct = 0;
+      let perfectCount = 0;
+      let errorCount = 0;
+
+      currentResults.forEach(r => {
+        sumPct += r.pct;
+        if (r.pct === 100) perfectCount++;
+        if (r.error) errorCount++;
+
+        const barClass = r.pct === 100 ? "full" : r.pct >= 50 ? "mid" : "low";
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${escapeHtml(r.adminNo)}</strong>${r.error ? `<div style="font-size:0.75rem;color:#991b1b;">${escapeHtml(r.error)}</div>` : ""}</td>
+          <td>
+            <div class="pct-bar-wrap">
+              <strong>${r.pct}%</strong>
+              <div class="pct-bar"><div class="pct-fill ${barClass}" style="width:${r.pct}%"></div></div>
+            </div>
+          </td>
+          <td>${stateBadge(r.t1)}</td>
+          <td>${stateBadge(r.t2)}</td>
+          <td>${stateBadge(r.t3)}</td>
+          <td>${stateBadge(r.t4)}</td>
+          <td>${stateBadge(r.t5)}</td>
+          <td>${stateBadge(r.t6)}</td>
+          <td>${r.error ? '<span class="badge badge-warn">Error</span>' : stateBadge(r.overall === "Complete")}</td>
+        `;
+        resultsBody.appendChild(tr);
+      });
+
+      document.getElementById("statCount").textContent = currentResults.length;
+      document.getElementById("statAvg").textContent = Math.round(sumPct / currentResults.length) + "%";
+      document.getElementById("statPerfect").textContent = perfectCount;
+      document.getElementById("statErrors").textContent = errorCount;
+      statsBar.style.display = "grid";
+      exportBtn.disabled = false;
+      clearBtn.disabled = false;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function exportCSV() {
+      const headers = [
+        "Admin No",
+        "Completion (%)",
+        "T1: Title 16 pt",
+        "T2: Title Bold",
+        "T3: Title Centered",
+        "T4: Body 11 pt",
+        "T5: Date Right-Aligned",
+        "T6: No Blank Lines",
+        "Overall Status",
+        "Error"
+      ];
+      const rows = currentResults.map(r => [
+        r.adminNo,
+        r.pct,
+        r.t1 ? "Complete" : "Incomplete",
+        r.t2 ? "Complete" : "Incomplete",
+        r.t3 ? "Complete" : "Incomplete",
+        r.t4 ? "Complete" : "Incomplete",
+        r.t5 ? "Complete" : "Incomplete",
+        r.t6 ? "Complete" : "Incomplete",
+        r.overall,
+        r.error || ""
+      ]);
+      const csv = [headers, ...rows]
+        .map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(","))
+        .join("\n");
+
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "W01_KZN_Trail_Notice_Marks.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function clearAll() {
+      currentResults = [];
+      folderInput.value = "";
+      filesInput.value = "";
+      statusMsg.textContent = "Cleared. Select a folder containing learner .docx files to mark.";
+      renderResults();
+    }
+  </script>
+</body>
+</html>

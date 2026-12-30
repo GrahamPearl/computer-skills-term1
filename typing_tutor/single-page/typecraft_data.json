@@ -1,0 +1,168 @@
+{
+  "teacherPin": "1234",
+  "classes": [
+    "Grade 8A",
+    "Grade 8B",
+    "Grade 9A"
+  ],
+  "lessons": [
+    {
+      "id": "act-1",
+      "title": "Home Row Warmup",
+      "category": "Warm-up",
+      "difficulty": "Beginner",
+      "defaultDuration": 60,
+      "text": "asdf jkl; asdf jkl; dad fad lad sad ask fall flask all half glass shall. A sad lad had a small flask. Ask dad for a glass of cold water. Keep your eyes on the screen and your fingers resting gently on the home row keys."
+    },
+    {
+      "id": "act-2",
+      "title": "South African Wildlife Facts",
+      "category": "Narrative",
+      "difficulty": "Intermediate",
+      "defaultDuration": 180,
+      "text": "South Africa is home to extraordinary wildlife, including the Big Five: lion, leopard, rhinoceros, elephant, and Cape buffalo. Across the savanna of Kruger National Park, giraffes browse the tops of acacia trees while zebras graze in large herds. Along the coast, African penguins nest on sunny beaches near Cape Town. Protecting these diverse ecosystems helps preserve nature for future generations."
+    },
+    {
+      "id": "act-3",
+      "title": "Digital Citizenship",
+      "category": "Technical",
+      "difficulty": "Beginner",
+      "defaultDuration": 180,
+      "text": "Being a responsible digital citizen means treating others with respect online just as you do in the classroom. Always protect your personal information by using strong passwords and never sharing them with strangers. Think carefully before you post messages or photos, because digital footprints can last a long time. If you see something unkind online, tell a trusted teacher or parent."
+    },
+    {
+      "id": "act-4",
+      "title": "Speed & Punctuation Challenge",
+      "category": "Speed Drill",
+      "difficulty": "Advanced",
+      "defaultDuration": 300,
+      "text": "Quick brown foxes jump over lazy dogs! In 2026, accurate keyboarding remains an essential skill for school projects, coding, and communication. Can you keep your accuracy above 95% while typing numbers like 10, 25, and 100? Remember: pause briefly for commas, maintain posture, and stay relaxed."
+    }
+  ],
+  "students": [
+    {
+      "id": "stu-1",
+      "name": "Thabo Mokoena",
+      "adminNo": "2026-001",
+      "className": "Grade 8A",
+      "pin": "1111"
+    },
+    {
+      "id": "stu-2",
+      "name": "Amahle Dlamini",
+      "adminNo": "2026-002",
+      "className": "Grade 8A",
+      "pin": "2222"
+    },
+    {
+      "id": "stu-3",
+      "name": "Liam van der Merwe",
+      "adminNo": "2026-003",
+      "className": "Grade 8B",
+      "pin": "3333"
+    },
+    {
+      "id": "stu-4",
+      "name": "Zinhle Khumalo",
+      "adminNo": "2026-004",
+      "className": "Grade 8B",
+      "pin": "4444"
+    },
+    {
+      "id": "stu-5",
+      "name": "Ethan Pillay",
+      "adminNo": "2026-005",
+      "className": "Grade 9A",
+      "pin": "5555"
+    },
+    {
+      "id": "stu-6",
+      "name": "Lerato Sithole",
+      "adminNo": "2026-006",
+      "className": "Grade 9A",
+      "pin": "6666"
+    }
+  ],
+  "results": [
+    {
+      "id": "res-1",
+      "studentId": "stu-2",
+      "studentName": "Amahle Dlamini",
+      "adminNo": "2026-002",
+      "className": "Grade 8A",
+      "activityId": "act-2",
+      "activityTitle": "South African Wildlife Facts",
+      "durationSec": 60,
+      "wpm": 54,
+      "accuracy": 97,
+      "errors": 8,
+      "correctChars": 272,
+      "totalChars": 280,
+      "timestamp": "2026-12-28 10:14"
+    },
+    {
+      "id": "res-2",
+      "studentId": "stu-1",
+      "studentName": "Thabo Mokoena",
+      "adminNo": "2026-001",
+      "className": "Grade 8A",
+      "activityId": "act-1",
+      "activityTitle": "Home Row Warmup",
+      "durationSec": 60,
+      "wpm": 48,
+      "accuracy": 96,
+      "errors": 10,
+      "correctChars": 240,
+      "totalChars": 250,
+      "timestamp": "2026-12-28 10:22"
+    },
+    {
+      "id": "res-3",
+      "studentId": "stu-5",
+      "studentName": "Ethan Pillay",
+      "adminNo": "2026-005",
+      "className": "Grade 9A",
+      "activityId": "act-3",
+      "activityTitle": "Digital Citizenship",
+      "durationSec": 180,
+      "wpm": 42,
+      "accuracy": 94,
+      "errors": 18,
+      "correctChars": 657,
+      "totalChars": 675,
+      "timestamp": "2026-12-28 11:05"
+    },
+    {
+      "id": "res-4",
+      "studentId": "stu-3",
+      "studentName": "Liam van der Merwe",
+      "adminNo": "2026-003",
+      "className": "Grade 8B",
+      "activityId": "act-4",
+      "activityTitle": "Speed & Punctuation Challenge",
+      "durationSec": 300,
+      "wpm": 39,
+      "accuracy": 95,
+      "errors": 12,
+      "correctChars": 603,
+      "totalChars": 615,
+      "timestamp": "2026-12-28 11:18"
+    },
+    {
+      "id": "res-5",
+      "studentId": "stu-4",
+      "studentName": "Zinhle Khumalo",
+      "adminNo": "2026-004",
+      "className": "Grade 8B",
+      "activityId": "act-2",
+      "activityTitle": "South African Wildlife Facts",
+      "durationSec": 60,
+      "wpm": 46,
+      "accuracy": 98,
+      "errors": 5,
+      "correctChars": 230,
+      "totalChars": 235,
+      "timestamp": "2026-12-28 11:30"
+    }
+  ]
+}

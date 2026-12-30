@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teacher Dashboard — Windows 11 Lab</title>
+  <style>
+    body { font-family: "Segoe UI", system-ui, sans-serif; margin: 20px; background: #0f172a; color: #e2e8f0; }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
+    input, select, button { padding: 8px 10px; border-radius: 6px; border: 1px solid #334155; background: #1e293b; color: #f8fafc; font-size: 13px; }
+    button { cursor: pointer; background: #0284c7; border-color: #0284c7; font-weight: 600; }
+    button.danger { background: #b91c1c; border-color: #b91c1c; }
+    .crud-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; background: #1e293b; padding: 12px; border-radius: 8px; margin-bottom: 14px; }
+    table { width: 100%; border-collapse: collapse; background: #1e293b; border-radius: 8px; overflow: hidden; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid #334155; text-align: left; font-size: 12px; }
+    th { background: #020617; color: #94a3b8; }
+    .pill { padding: 2px 8px; border-radius: 999px; background: #0f172a; border: 1px solid #334155; }
+  </style>
+</head>
+<body>
+  <div id="auth-box" style="max-width:380px;margin:80px auto;background:#1e293b;padding:24px;border-radius:12px;">
+    <h2>Teacher Sign-In</h2>
+    <form id="t-form" style="display:flex;flex-direction:column;gap:10px;">
+      <input id="t-user" value="teacher" required placeholder="Username" />
+      <input id="t-pass" type="password" required placeholder="Password" />
+      <button type="submit">Access Dashboard</button>
+      <div id="t-err" style="color:#f87171;font-size:12px;"></div>
+    </form>
+  </div>
+
+  <div id="dash-box" style="display:none;">
+    <div class="bar">
+      <h2 style="margin:0;margin-right:auto;">Teacher Student Roster &amp; Performance Dashboard</h2>
+      <select id="class-filter"><option value="">All Classes</option></select>
+      <input id="search-filter" placeholder="Search Admin No, name, PC..." />
+      <label class="pill" style="cursor:pointer;">Import CSV <input id="csv-file" type="file" accept=".csv" hidden /></label>
+      <label class="pill" style="cursor:pointer;">Load JSON Reports <input id="json-files" type="file" accept=".json" multiple hidden /></label>
+      <button id="save-server-btn">Sync Roster to Server</button>
+      <button id="export-csv-btn">Export CSV</button>
+      <button id="logout-btn" class="danger">Lock</button>
+    </div>
+
+    <form id="crud-form" class="crud-grid">
+      <input name="adminNo" pattern="\d{5}" maxlength="5" required placeholder="Admin No (5-digit)" />
+      <input name="fullName" required placeholder="Full Name" />
+      <input name="className" required placeholder="Class (e.g. 10A)" />
+      <input name="assignedPc" placeholder="PC (e.g. LAB-PC-01)" />
+      <input name="password" required placeholder="Password" value="password" />
+      <button type="submit">Add / Update Student</button>
+    </form>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Admin No</th>
+          <th>Full Name</th>
+          <th>Class</th>
+          <th>PC</th>
+          <th>Password</th>
+          <th>Reset Done</th>
+          <th>Performance</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="roster-rows"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const ROSTER_KEY = 'win11_sim_roster_v3';
+    let store = { teacher: { username: 'teacher', password: 'ChangeMe!2026' }, students: [] };
+
+    async function loadStore() {
+      try {
+        const res = await fetch('/api/roster', { cache: 'no-store' });
+        if (res.ok) store = await res.json();
+      } catch {}
+      try {
+        const local = JSON.parse(localStorage.getItem(ROSTER_KEY) || 'null');
+        if (local?.students) store = local;
+      } catch {}
+      try {
+        const subRes = await fetch('/api/submissions', { cache: 'no-store' });
+        if (subRes.ok) {
+          const subs = await subRes.json();
+          for (const sub of subs) {
+            const st = store.students.find(x => String(x.adminNo) === String(sub.adminNo));
+            if (st) {
+              const done = (sub.missions || []).filter(m => m.done).length;
+              const total = (sub.missions || []).length || 1;
+              st.performance = { completed: done, total, percent: Math.round((done / total) * 100), lastSeen: sub.exportedAt || '' };
+              if (sub.workstation) st.assignedPc = sub.workstation;
+            }
+          }
+        }
+      } catch {}
+    }
+
+    function persistLocal() {
+      localStorage.setItem(ROSTER_KEY, JSON.stringify(store));
+    }
+
+    function render() {
+      const classes = [...new Set((store.students || []).map(s => s.className).filter(Boolean))].sort();
+      const sel = document.getElementById('class-filter');
+      const curClass = sel.value;
+      sel.innerHTML = '<option value="">All Classes</option>' + classes.map(c => `<option ${c===curClass?'selected':''}>${c}</option>`).join('');
+
+      const q = document.getElementById('search-filter').value.trim().toLowerCase();
+      const rows = (store.students || []).filter(s => {
+        if (sel.value && s.className !== sel.value) return false;
+        return [s.adminNo, s.fullName, s.className, s.assignedPc].join(' ').toLowerCase().includes(q);
+      });
+
+      document.getElementById('roster-rows').innerHTML = rows.map(s => {
+        const p = s.performance || { completed: 0, total: 0, percent: 0 };
+        return `<tr>
+          <td><strong>${s.adminNo}</strong></td>
+          <td>${s.fullName}</td>
+          <td><span class="pill">${s.className || ''}</span></td>
+          <td>${s.assignedPc || '-'}</td>
+          <td><code>${s.password}</code></td>
+          <td>${s.mustResetPassword ? 'Pending' : 'Updated'}</td>
+          <td>${p.completed}/${p.total} (${p.percent}%)</td>
+          <td>
+            <button onclick="editStudent('${s.adminNo}')">Edit</button>
+            <button class="danger" onclick="deleteStudent('${s.adminNo}')">Delete</button>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    window.editStudent = (adminNo) => {
+      const s = store.students.find(x => String(x.adminNo) === String(adminNo));
+      if (!s) return;
+      const f = document.getElementById('crud-form');
+      f.adminNo.value = s.adminNo;
+      f.fullName.value = s.fullName;
+      f.className.value = s.className;
+      f.assignedPc.value = s.assignedPc || '';
+      f.password.value = s.password;
+    };
+
+    window.deleteStudent = (adminNo) => {
+      store.students = store.students.filter(x => String(x.adminNo) !== String(adminNo));
+      persistLocal();
+      render();
+    };
+
+    document.getElementById('crud-form').onsubmit = (e) => {
+      e.preventDefault();
+      const f = e.target;
+      const adminNo = f.adminNo.value.trim();
+      const existing = store.students.find(x => String(x.adminNo) === adminNo);
+      const record = {
+        adminNo,
+        fullName: f.fullName.value.trim(),
+        className: f.className.value.trim(),
+        assignedPc: f.assignedPc.value.trim().toUpperCase(),
+        password: f.password.value,
+        mustResetPassword: existing ? existing.mustResetPassword : (f.password.value === 'password'),
+        passwordUpdatedAt: existing?.passwordUpdatedAt || null,
+        performance: existing?.performance || { completed: 0, total: 0, percent: 0, lastSeen: null },
+      };
+      store.students = [...store.students.filter(x => String(x.adminNo) !== adminNo), record];
+      persistLocal();
+      render();
+      f.reset();
+      f.password.value = 'password';
+    };
+
+    document.getElementById('csv-file').onchange = async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const text = await file.text();
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const start = lines[0]?.toLowerCase().includes('admin') ? 1 : 0;
+      for (let i = start; i < lines.length; i++) {
+        const [adminNo, fullName, className, password = 'password', assignedPc = ''] = lines[i].split(',').map(c => c.trim());
+        if (!/^\d{5}$/.test(adminNo)) continue;
+        store.students = [
+          ...store.students.filter(x => String(x.adminNo) !== adminNo),
+          { adminNo, fullName, className, password, assignedPc, mustResetPassword: password === 'password', performance: { completed: 0, total: 0, percent: 0 } }
+        ];
+      }
+      persistLocal();
+      render();
+    };
+
+    document.getElementById('json-files').onchange = async (e) => {
+      for (const f of e.target.files) {
+        const sub = JSON.parse(await f.text());
+        const st = store.students.find(x => String(x.adminNo) === String(sub.adminNo));
+        if (st) {
+          const done = (sub.missions || []).filter(m => m.done).length;
+          const total = (sub.missions || []).length || 1;
+          st.performance = { completed: done, total, percent: Math.round((done / total) * 100), lastSeen: sub.exportedAt || '' };
+          if (sub.workstation) st.assignedPc = sub.workstation;
+        }
+      }
+      persistLocal();
+      render();
+    };
+
+    document.getElementById('save-server-btn').onclick = async () => {
+      persistLocal();
+      const res = await fetch('/api/roster', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(store) });
+      alert(res.ok ? 'Roster synced to server.' : 'Saved locally (no server endpoint).');
+    };
+
+    document.getElementById('export-csv-btn').onclick = () => {
+      const headers = ['adminNo','fullName','className','assignedPc','password','mustResetPassword','completed','total','percent'];
+      const lines = [headers.join(','), ...store.students.map(s => {
+        const p = s.performance || {};
+        return [s.adminNo, `"${s.fullName}"`, s.className, s.assignedPc || '', `"${s.password}"`, s.mustResetPassword, p.completed || 0, p.total || 0, p.percent || 0].join(',');
+      })];
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
+      a.download = 'teacher_roster_progress.csv';
+      a.click();
+    };
+
+    document.getElementById('logout-btn').onclick = () => {
+      sessionStorage.removeItem('win11_sim_teacher_auth');
+      location.reload();
+    };
+
+    document.getElementById('class-filter').onchange = render;
+    document.getElementById('search-filter').oninput = render;
+
+    document.getElementById('t-form').onsubmit = async (e) => {
+      e.preventDefault();
+      await loadStore();
+      const u = document.getElementById('t-user').value.trim();
+      const p = document.getElementById('t-pass').value;
+      const t = store.teacher || { username: 'teacher', password: 'ChangeMe!2026' };
+      if (u !== t.username || p !== t.password) {
+        document.getElementById('t-err').textContent = 'Invalid teacher credentials.';
+        return;
+      }
+      sessionStorage.setItem('win11_sim_teacher_auth', '1');
+      document.getElementById('auth-box').style.display = 'none';
+      document.getElementById('dash-box').style.display = 'block';
+      render();
+    };
+
+    (async () => {
+      await loadStore();
+      if (sessionStorage.getItem('win11_sim_teacher_auth') === '1') {
+        document.getElementById('auth-box').style.display = 'none';
+        document.getElementById('dash-box').style.display = 'block';
+        render();
+      }
+    })();
+  </script>
+</body>
+</html>

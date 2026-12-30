@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Windows 11 Simulator Prototype</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-window: rgba(243, 243, 243, 0.92);
+      --bg-surface: rgba(255, 255, 255, 0.85);
+      --bg-taskbar: rgba(243, 243, 243, 0.78);
+      --text-primary: #1a1a1a;
+      --text-secondary: #5c5c5c;
+      --border-color: rgba(0, 0, 0, 0.12);
+      --accent: #0067c0;
+      --accent-hover: #005ba6;
+      --wallpaper: linear-gradient(135deg, #1b4d89 0%, #3a86ff 45%, #8ecae6 100%);
+    }
+
+    .dark-mode {
+      --bg-window: rgba(32, 32, 32, 0.92);
+      --bg-surface: rgba(45, 45, 45, 0.88);
+      --bg-taskbar: rgba(28, 28, 28, 0.82);
+      --text-primary: #f3f3f3;
+      --text-secondary: #b0b0b0;
+      --border-color: rgba(255, 255, 255, 0.12);
+      --accent: #4cc2ff;
+      --accent-hover: #36b5f5;
+    }
+
+    * { box-sizing: border-box; user-select: none; }
+    input, textarea, [contenteditable="true"] { user-select: text; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--text-primary);
+      background: var(--wallpaper);
+      transition: background 0.4s ease;
+    }
+
+    .mica {
+      background: var(--bg-window);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid var(--border-color);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.25);
+    }
+
+    .taskbar {
+      background: var(--bg-taskbar);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border-top: 1px solid var(--border-color);
+    }
+
+    #night-light-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 145, 45, 0.22);
+      pointer-events: none;
+      z-index: 99999;
+      display: none;
+      mix-blend-mode: multiply;
+    }
+
+    #brightness-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      pointer-events: none;
+      z-index: 99998;
+      opacity: 0;
+    }
+
+    .desktop-icon {
+      width: 82px;
+      padding: 8px 4px;
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      color: #fff;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.75);
+      transition: background 0.12s;
+    }
+    .desktop-icon:hover { background: rgba(255, 255, 255, 0.18); }
+    .desktop-icon.selected { background: rgba(255, 255, 255, 0.3); outline: 1px solid rgba(255,255,255,0.5); }
+
+    .win-btn {
+      width: 44px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .win-btn:hover { background: rgba(128,128,128,0.18); }
+    .win-btn.close:hover { background: #e81123; color: #fff; }
+
+    .ctx-item {
+      padding: 6px 14px;
+      font-size: 13px;
+      border-radius: 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .ctx-item:hover { background: var(--accent); color: #fff; }
+
+    .scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scroll-thin::-webkit-scrollbar-thumb { background: rgba(128,128,128,0.4); border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <div id="night-light-overlay"></div>
+  <div id="brightness-overlay"></div>
+
+  <!-- Desktop Area -->
+  <div id="desktop" class="relative w-full h-[calc(100vh-48px)] p-3 flex flex-col flex-wrap content-start gap-2" onclick="clearDesktopSelection(event)">
+    <!-- Populated by JS -->
+  </div>
+
+  <!-- Windows Container -->
+  <div id="windows-layer" class="fixed inset-0 bottom-[48px] pointer-events-none z-20"></div>
+
+  <!-- Guided Missions Panel -->
+  <div id="missions-panel" class="fixed top-3 right-3 w-72 mica rounded-xl p-3 z-40 text-xs shadow-xl">
+    <div class="flex items-center justify-between mb-2">
+      <div class="font-semibold text-sm flex items-center gap-1.5">🎯 Guided Missions</div>
+      <div class="flex items-center gap-1">
+        <button onclick="resetSimulator()" class="px-2 py-0.5 rounded border border-[var(--border-color)] hover:bg-red-500 hover:text-white transition" title="Reset Simulator">Reset</button>
+        <button onclick="toggleMissions()" class="px-1.5 py-0.5 rounded hover:bg-black/10">−</button>
+      </div>
+    </div>
+    <div id="missions-list" class="space-y-1.5 max-h-60 overflow-y-auto scroll-thin"></div>
+  </div>
+
+  <button id="missions-toggle-btn" onclick="toggleMissions()" class="hidden fixed top-3 right-3 mica px-3 py-1.5 rounded-full text-xs font-semibold z-40 shadow-lg">
+    🎯 Missions
+  </button>
+
+  <!-- Start Menu -->
+  <div id="start-menu" class="hidden fixed bottom-[56px] left-1/2 -translate-x-1/2 w-[500px] max-w-[95vw] mica rounded-xl p-5 z-50">
+    <input id="start-search" type="text" placeholder="Search apps, files, and settings..." oninput="filterStartApps(this.value)"
+      class="w-full px-3 py-2 rounded-full bg-[var(--bg-surface)] border border-[var(--border-color)] text-sm outline-none mb-4" />
+    <div class="text-xs font-semibold mb-2 text-[var(--text-secondary)]">Pinned</div>
+    <div id="start-apps-grid" class="grid grid-cols-4 gap-3 mb-5"></div>
+    <div class="pt-3 border-t border-[var(--border-color)] flex items-center justify-between text-xs">
+      <div class="flex items-center gap-2">
+        <div class="w-7 h-7 rounded-full bg-[var(--accent)] text-white flex items-center justify-center font-bold">L</div>
+        <span>Learner</span>
+      </div>
+      <button onclick="resetSimulator()" class="px-3 py-1.5 rounded-md hover:bg-black/10 flex items-center gap-1">⏻ Reset Session</button>
+    </div>
+  </div>
+
+  <!-- Context Menu -->
+  <div id="context-menu" class="hidden fixed min-w-[180px] mica rounded-lg p-1.5 z-[9000] shadow-2xl"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed bottom-[60px] right-4 flex flex-col gap-2 z-[9500] pointer-events-none"></div>
+
+  <!-- Taskbar -->
+  <div class="taskbar fixed bottom-0 left-0 right-0 h-[48px] flex items-center justify-between px-3 z-50">
+    <div class="w-32 hidden sm:block text-[11px] text-[var(--text-secondary)] truncate">Win11 Sim</div>
+    <div class="flex items-center gap-1.5" id="taskbar-apps">
+      <button onclick="toggleStartMenu()" title="Start" class="w-10 h-10 rounded-md hover:bg-black/10 flex items-center justify-center text-lg">⊞</button>
+      <button onclick="openApp('explorer')" title="File Explorer" class="w-10 h-10 rounded-md hover:bg-black/10 flex items-center justify-center text-lg">📁</button>
+      <button onclick="openApp('word')" title="Microsoft Word" class="w-10 h-10 rounded-md hover:bg-black/10 flex items-center justify-center text-lg">📘</button>
+      <button onclick="openApp('excel')" title="Microsoft Excel" class="w-10 h-10 rounded-md hover:bg-black/10 flex items-center justify-center text-lg">📗</button>
+      <button onclick="openApp('notepad')" title="Notepad" class="w-10 h-10 rounded-md hover:bg-black/10 flex items-center justify-center text-lg">📝</button>
+      <button onclick="openApp('calc')" title="Calculator" class="w-10 h-10 rounded-md hover:bg-black/10 flex items-center justify-center text-lg">🧮</button>
+      <button onclick="openApp('settings')" title="Settings" class="w-10 h-10 rounded-md hover:bg-black/10 flex items-center justify-center text-lg">⚙️</button>
+    </div>
+    <div class="flex items-center gap-2 text-xs">
+      <button id="tray-queue" onclick="openApp('printqueue')" title="Print Queue" class="hidden px-2 py-1 rounded hover:bg-black/10">🖨️</button>
+      <button id="tray-usb" onclick="ejectUsbFromTray()" title="Safely Remove USB (F:)" class="px-1.5 py-1 rounded hover:bg-black/10">🔌</button>
+      <button id="tray-wifi" onclick="openSettingsTab('network')" title="Network Status" class="px-1.5 py-1 rounded hover:bg-black/10">📶</button>
+      <div class="text-right leading-tight pl-1">
+        <div id="clock-time" class="font-medium">12:00 PM</div>
+        <div id="clock-date" class="text-[10px] text-[var(--text-secondary)]">12/30/2026</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'win11_sim_vfs_v2';
+
+    const PRINTERS = [
+      { id: 'hp_laser_room12', name: 'HP LaserJet Pro M404 (Room 12)', status: 'Ready', type: 'printer', location: 'Computer Lab' },
+      { id: 'epson_color_staff', name: 'Epson EcoTank L3250 (Color - Admin)', status: 'Ready', type: 'printer', location: 'Admin Office' },
+      { id: 'brother_mono_lib', name: 'Brother HL-L2370DW (Library)', status: 'Ready', type: 'printer', location: 'Library Desk' },
+      { id: 'ms_pdf', name: 'Microsoft Print to PDF', status: 'Ready', type: 'pdf', location: 'Virtual PDF Writer' }
+    ];
+
+    function getDefaultState() {
+      return {
+        vfs: {
+          "C:": {
+            label: "Local Disk (C:)",
+            type: "hdd",
+            mounted: true,
+            children: {
+              "Users": {
+                type: "folder",
+                children: {
+                  "Learner": {
+                    type: "folder",
+                    children: {
+                      "Documents": {
+                        type: "folder",
+                        children: {
+                          "Resume.docx": { type: "file", app: "word", size: "18 KB", content: "Learner Resume\n\nObjective:\nSeeking a digital literacy internship.\n\nSkills:\n- Microsoft Word & Excel\n- File Management (C:, S:, F:)\n- Printing & PDF Export" },
+                          "Budget_2026.xlsx": { type: "file", app: "excel", size: "24 KB", content: JSON.stringify([["Item","Jan","Feb"],["Rent","600","600"],["Books","120","45"],["Internet","60","60"]]) },
+                          "Notes.txt": { type: "file", app: "notepad", size: "2 KB", content: "Remember to back up Documents to the S: Network Drive and F: USB Drive." }
+                        }
+                      },
+                      "Desktop": { type: "folder", children: {} },
+                      "Downloads": {
+                        type: "folder",
+                        children: {
+                          "Welcome_Guide.docx": { type: "file", app: "word", size: "12 KB", content: "Welcome to the Windows 11 Simulator!\nTry opening File > Print (or Ctrl+P) in Word to select a printer or export to PDF." }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "S:": {
+            label: "Shared Network (S:)",
+            type: "network",
+            mounted: true,
+            children: {
+              "Team_Projects": { type: "folder", children: {} }
+            }
+          },
+          "F:": {
+            label: "USB Drive (F:)",
+            type: "usb",
+            mounted: true,
+            children: {}
+          }
+        },
+        recycleBin: [],
+        printJobs: [],
+        printedPdfCount: 0,
+        printedPhysicalCount: 0,
+        settings: {
+          darkMode: false,
+          nightLight: false,
+          brightness: 100,
+          wifi: true,
+          wallpaper: 0
+        }
+      };
+    }
+
+    const WALLPAPERS = [
+      'linear-gradient(135deg, #1b4d89 0%, #3a86ff 45%, #8ecae6 100%)',
+      'linear-gradient(135deg, #2b2d42 0%, #4f5d75 50%, #ef8354 100%)',
+      'linear-gradient(135deg, #0f5132 0%, #198754 50%, #a3cfbb 100%)',
+      'linear-gradient(135deg, #4a148c 0%, #7b1fa2 50%, #e1bee7 100%)'
+    ];
+
+    let state = loadState();
+    let undoStack = [];
+    let windows = [];
+    let topZ = 100;
+    let clipboard = { action: null, path: null, name: null, item: null };
+    let selectedItem = null; // { path, name }
+    let selectedDesktop = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return getDefaultState();
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      applySettingsVisuals();
+      renderMissions();
+      updateTray();
+    }
+
+    function pushUndo() {
+      undoStack.push(JSON.stringify(state.vfs));
+      if (undoStack.length > 20) undoStack.shift();
+    }
+
+    function undo() {
+      if (!undoStack.length) return toast('Nothing to undo');
+      state.vfs = JSON.parse(undoStack.pop());
+      saveState();
+      refreshExplorers();
+      toast('Undid last file action');
+    }
+
+    function resetSimulator() {
+      if (!confirm('Reset all files, settings, print jobs, and missions to default?')) return;
+      state = getDefaultState();
+      undoStack = [];
+      windows.forEach(w => {
+        const el = document.getElementById('win-' + w.id);
+        if (el) el.remove();
+      });
+      windows = [];
+      saveState();
+      toast('Simulator reset to default state');
+    }
+
+    function toast(msg) {
+      const c = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'mica px-4 py-2.5 rounded-lg text-xs font-medium shadow-xl pointer-events-auto border-l-4 border-[var(--accent)]';
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('clock-time').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('clock-date').textContent = now.toLocaleDateString();
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function applySettingsVisuals() {
+      document.body.classList.toggle('dark-mode', state.settings.darkMode);
+      document.body.style.setProperty('--wallpaper', WALLPAPERS[state.settings.wallpaper] || WALLPAPERS[0]);
+      document.getElementById('night-light-overlay').style.display = state.settings.nightLight ? 'block' : 'none';
+      const darkOp = Math.max(0, (100 - state.settings.brightness) / 140);
+      document.getElementById('brightness-overlay').style.opacity = darkOp;
+    }
+
+    function updateTray() {
+      document.getElementById('tray-wifi').textContent = state.settings.wifi ? '📶' : '🚫';
+      document.getElementById('tray-usb').style.opacity = state.vfs['F:'].mounted ? '1' : '0.35';
+      const pq = document.getElementById('tray-queue');
+      if (state.printJobs.length > 0) {
+        pq.classList.remove('hidden');
+        pq.textContent = `🖨️ ${state.printJobs.length}`;
+      } else {
+        pq.classList.add('hidden');
+      }
+    }
+
+    /* Desktop Icons */
+    const DESKTOP_APPS = [
+      { id: 'thispc', label: 'This PC', icon: '💻', action: () => openApp('explorer', { path: ['THIS_PC'] }) },
+      { id: 'recycle', label: 'Recycle Bin', icon: '🗑️', action: () => openApp('explorer', { path: ['RECYCLE_BIN'] }) },
+      { id: 'word', label: 'Word', icon: '📘', action: () => openApp('word') },
+      { id: 'excel', label: 'Excel', icon: '📗', action: () => openApp('excel') },
+      { id: 'notepad', label: 'Notepad', icon: '📝', action: () => openApp('notepad') },
+      { id: 'calc', label: 'Calculator', icon: '🧮', action: () => openApp('calc') },
+      { id: 'settings', label: 'Settings', icon: '⚙️', action: () => openApp('settings') },
+      { id: 'printqueue', label: 'Print Queue', icon: '🖨️', action: () => openApp('printqueue') }
+    ];
+
+    function renderDesktop() {
+      const d = document.getElementById('desktop');
+      d.innerHTML = '';
+      DESKTOP_APPS.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'desktop-icon' + (selectedDesktop === item.id ? ' selected' : '');
+        div.innerHTML = `<div class="text-3xl leading-none">${item.icon}</div><div class="text-[11px] text-center leading-tight">${item.label}</div>`;
+        div.onclick = (e) => { e.stopPropagation(); selectedDesktop = item.id; renderDesktop(); };
+        div.ondblclick = (e) => { e.stopPropagation(); item.action(); };
+        d.appendChild(div);
+      });
+    }
+
+    function clearDesktopSelection() {
+      selectedDesktop = null;
+      renderDesktop();
+      document.getElementById('start-menu').classList.add('hidden');
+      hideContextMenu();
+    }
+
+    /* Start Menu */
+    function toggleStartMenu() {
+      const sm = document.getElementById('start-menu');
+      sm.classList.toggle('hidden');
+      if (!sm.classList.contains('hidden')) filterStartApps('');
+    }
+    function filterStartApps(q) {
+      const grid = document.getElementById('start-apps-grid');
+      const list = DESKTOP_APPS.filter(a => a.label.toLowerCase().includes(q.toLowerCase()));
+      grid.innerHTML = list.map(a => `
+        <button onclick="document.getElementById('start-menu').classList.add('hidden'); (${a.action.toString()})()"
+          class="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-black/10 text-xs">
+          <span class="text-2xl">${a.icon}</span>
+          <span>${a.label}</span>
+        </button>
+      `).join('');
+    }
+
+    /* VFS Helpers */
+    function getNode(pathArr) {
+      if (!pathArr || !pathArr.length) return null;
+      let cur = state.vfs[pathArr[0]];
+      if (!cur) return null;
+      for (let i = 1; i < pathArr.length; i++) {
+        if (!cur.children || !cur.children[pathArr[i]]) return null;
+        cur = cur.children[pathArr[i]];
+      }
+      return cur;
+    }
+
+    function getFolderChildren(pathArr) {
+      const node = getNode(pathArr);
+      return node && node.children ? node.children : {};
+    }
+
+    function fileExistsInTree(node, filename) {
+      if (!node || !node.children) return false;
+      for (const [k, v] of Object.entries(node.children)) {
+        if (k === filename && v.type === 'file') return true;
+        if (v.type === 'folder' && fileExistsInTree(v, filename)) return true;
+      }
+      return false;
+    }
+
+    /* Window Manager */
+    function openApp(appType, opts = {}) {
+      const id = 'w_' + Math.random().toString(36).slice(2, 8);
+      const defaults = {
+        explorer: { title: 'File Explorer', icon: '📁', w: 780, h: 480 },
+        word: { title: opts.fileName ? `${opts.fileName} - Word` : 'Document1 - Word', icon: '📘', w: 720, h: 520 },
+        excel: { title: opts.fileName ? `${opts.fileName} - Excel` : 'Book1 - Excel', icon: '📗', w: 680, h: 440 },
+        notepad: { title: opts.fileName ? `${opts.fileName} - Notepad` : 'Untitled - Notepad', icon: '📝', w: 500, h: 360 },
+        calc: { title: 'Calculator', icon: '🧮', w: 300, h: 400 },
+        settings: { title: 'Settings', icon: '⚙️', w: 700, h: 460 },
+        printqueue: { title: 'Print Queue Manager', icon: '🖨️', w: 580, h: 360 }
+      };
+      const cfg = defaults[appType];
+      const offset = (windows.length % 6) * 24;
+      const winObj = {
+        id,
+        appType,
+        title: cfg.title,
+        icon: cfg.icon,
+        x: Math.min(window.innerWidth - cfg.w - 20, Math.max(20, 80 + offset)),
+        y: Math.min(window.innerHeight - cfg.h - 70, Math.max(16, 40 + offset)),
+        w: cfg.w,
+        h: cfg.h,
+        z: ++topZ,
+        maximized: false,
+        opts: { ...opts }
+      };
+      if (appType === 'explorer' && !winObj.opts.path) {
+        winObj.opts.path = ['C:', 'Users', 'Learner', 'Documents'];
+      }
+      if (appType === 'settings' && !winObj.opts.tab) {
+        winObj.opts.tab = 'display';
+      }
+      windows.push(winObj);
+      renderWindow(winObj);
+      return winObj;
+    }
+
+    function openSettingsTab(tab) {
+      openApp('settings', { tab });
+    }
+
+    function focusWindow(id) {
+      const w = windows.find(x => x.id === id);
+      if (!w) return;
+      w.z = ++topZ;
+      const el = document.getElementById('win-' + id);
+      if (el) el.style.zIndex = w.z;
+    }
+
+    function closeWindow(id) {
+      windows = windows.filter(x => x.id !== id);
+      const el = document.getElementById('win-' + id);
+      if (el) el.remove();
+    }
+
+    function toggleMaxWindow(id) {
+      const w = windows.find(x => x.id === id);
+      const el = document.getElementById('win-' + id);
+      if (!w || !el) return;
+      w.maximized = !w.maximized;
+      if (w.maximized) {
+        el.style.left = '0px';
+        el.style.top = '0px';
+        el.style.width = '100vw';
+        el.style.height = 'calc(100vh - 48px)';
+        el.style.borderRadius = '0px';
+      } else {
+        el.style.left = w.x + 'px';
+        el.style.top = w.y + 'px';
+        el.style.width = w.w + 'px';
+        el.style.height = w.h + 'px';
+        el.style.borderRadius = '10px';
+      }
+    }
+
+    function renderWindow(w) {
+      const layer = document.getElementById('windows-layer');
+      const el = document.createElement('div');
+      el.id = 'win-' + w.id;
+      el.className = 'mica absolute flex flex-col overflow-hidden pointer-events-auto';
+      el.style.cssText = `left:${w.x}px; top:${w.y}px; width:${w.w}px; height:${w.h}px; z-index:${w.z}; border-radius:10px;`;
+      el.onmousedown = () => focusWindow(w.id);
+
+      el.innerHTML = `
+        <div class="h-[34px] flex items-center justify-between px-3 border-b border-[var(--border-color)] cursor-move select-none shrink-0" onmousedown="startDrag(event, '${w.id}')">
+          <div class="flex items-center gap-2 text-xs font-medium truncate"><span>${w.icon}</span><span id="title-${w.id}">${w.title}</span></div>
+          <div class="flex items-center -mr-3">
+            <div class="win-btn text-xs" onclick="toggleMaxWindow('${w.id}')">□</div>
+            <div class="win-btn close text-xs" onclick="closeWindow('${w.id}')">✕</div>
+          </div>
+        </div>
+        <div id="body-${w.id}" class="flex-1 overflow-hidden flex flex-col bg-[var(--bg-surface)]"></div>
+      `;
+      layer.appendChild(el);
+      populateWindowBody(w);
+    }
+
+    let dragState = null;
+    function startDrag(e, id) {
+      if (e.target.closest('.win-btn')) return;
+      const w = windows.find(x => x.id === id);
+      if (!w || w.maximized) return;
+      focusWindow(id);
+      dragState = { id, startX: e.clientX, startY: e.clientY, origX: w.x, origY: w.y };
+    }
+    window.addEventListener('mousemove', (e) => {
+      if (!dragState) return;
+      const w = windows.find(x => x.id === dragState.id);
+      const el = document.getElementById('win-' + dragState.id);
+      if (!w || !el) return;
+      w.x = dragState.origX + (e.clientX - dragState.startX);
+      w.y = Math.max(0, dragState.origY + (e.clientY - dragState.startY));
+      el.style.left = w.x + 'px';
+      el.style.top = w.y + 'px';
+    });
+    window.addEventListener('mouseup', () => { dragState = null; });
+
+    function populateWindowBody(w) {
+      const body = document.getElementById('body-' + w.id);
+      if (!body) return;
+      if (w.appType === 'explorer') renderExplorer(w, body);
+      else if (w.appType === 'word') renderWord(w, body);
+      else if (w.appType === 'excel') renderExcel(w, body);
+      else if (w.appType === 'notepad') renderNotepad(w, body);
+      else if (w.appType === 'calc') renderCalc(w, body);
+      else if (w.appType === 'settings') renderSettings(w, body);
+      else if (w.appType === 'printqueue') renderPrintQueue(w, body);
+    }
+
+    function refreshExplorers() {
+      windows.filter(w => w.appType === 'explorer' || w.appType === 'printqueue').forEach(w => populateWindowBody(w));
+    }
+
+    /* FILE EXPLORER */
+    function renderExplorer(w, body) {
+      const p = w.opts.path;
+      const isThisPC = p[0] === 'THIS_PC';
+      const isRecycle = p[0] === 'RECYCLE_BIN';
+      const isNetworkDown = p[0] === 'S:' && !state.settings.wifi;
+      const isUsbDown = p[0] === 'F:' && !state.vfs['F:'].mounted;
+
+      const breadcrumb = isThisPC ? 'This PC' : isRecycle ? 'Recycle Bin' : ['This PC', ...p].join(' > ');
+      let mainContent = '';
+
+      if (isThisPC) {
+        mainContent = `<div class="grid grid-cols-3 gap-3 p-4">
+          ${Object.entries(state.vfs).map(([k, d]) => {
+            const offline = (k === 'S:' && !state.settings.wifi) || (k === 'F:' && !d.mounted);
+            const icon = d.type === 'hdd' ? '💽' : d.type === 'network' ? '🌐' : '🔌';
+            return `<div ondblclick="expNav('${w.id}', ['${k}'])"
+              ondragover="event.preventDefault()" ondrop="expDrop(event, '${w.id}', ['${k}'])"
+              class="p-3 rounded-lg border border-[var(--border-color)] hover:bg-black/5 cursor-pointer flex items-center gap-3 ${offline ? 'opacity-50' : ''}">
+              <div class="text-3xl">${icon}</div>
+              <div>
+                <div class="font-semibold text-xs">${d.label}</div>
+                <div class="text-[11px] text-[var(--text-secondary)]">${offline ? 'Disconnected' : 'Available'}</div>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>`;
+      } else if (isRecycle) {
+        mainContent = state.recycleBin.length === 0
+          ? `<div class="p-8 text-center text-xs text-[var(--text-secondary)]">Recycle Bin is empty.</div>`
+          : `<div class="p-3 space-y-1">${state.recycleBin.map((item, idx) => `
+              <div class="flex items-center justify-between px-3 py-2 rounded hover:bg-black/5 text-xs">
+                <span>${item.type === 'folder' ? '📁' : '📄'} ${item.name}</span>
+                <button onclick="restoreFromBin(${idx})" class="px-2 py-0.5 rounded bg-[var(--accent)] text-white">Restore</button>
+              </div>`).join('')}</div>`;
+      } else if (isNetworkDown) {
+        mainContent = `<div class="p-8 text-center text-xs text-red-500">Shared Network (S:) is disconnected because Wi-Fi is turned off.<br/>Turn Wi-Fi back on in Settings > Network.</div>`;
+      } else if (isUsbDown) {
+        mainContent = `<div class="p-8 text-center text-xs text-amber-600">USB Drive (F:) has been safely ejected.<br/>Reconnect it in Settings > USB.</div>`;
+      } else {
+        const children = getFolderChildren(p);
+        const entries = Object.entries(children);
+        mainContent = entries.length === 0
+          ? `<div class="p-8 text-center text-xs text-[var(--text-secondary)]">This folder is empty.</div>`
+          : `<div class="grid grid-cols-4 sm:grid-cols-5 gap-2 p-3">${entries.map(([name, item]) => {
+              const icon = item.type === 'folder' ? '📁' : (item.app === 'word' ? '📘' : item.app === 'excel' ? '📗' : item.app === 'pdf' ? '📕' : '📄');
+              const isSel = selectedItem && selectedItem.name === name && JSON.stringify(selectedItem.path) === JSON.stringify(p);
+              return `<div draggable="true"
+                ondragstart="expDragStart(event, ${JSON.stringify(p).replace(/"/g, '&quot;')}, '${name}')"
+                ondragover="event.preventDefault()"
+                ondrop="${item.type === 'folder' ? `expDrop(event, '${w.id}', ${JSON.stringify([...p, name]).replace(/"/g, '&quot;')})` : ''}"
+                onclick="selectExpItem('${w.id}', ${JSON.stringify(p).replace(/"/g, '&quot;')}, '${name}')"
+                ondblclick="openExpItem('${w.id}', ${JSON.stringify(p).replace(/"/g, '&quot;')}, '${name}')"
+                oncontextmenu="showExpCtx(event, '${w.id}', ${JSON.stringify(p).replace(/"/g, '&quot;')}, '${name}')"
+                class="p-2 rounded-lg flex flex-col items-center gap-1 cursor-pointer text-center hover:bg-black/5 ${isSel ? 'bg-[var(--accent)]/20 outline outline-1 outline-[var(--accent)]' : ''}">
+                <div class="text-3xl">${icon}</div>
+                <div class="text-[11px] break-all leading-tight">${name}</div>
+              </div>`;
+            }).join('')}</div>`;
+      }
+
+      body.innerHTML = `
+        <div class="flex items-center gap-1 px-2 py-1.5 border-b border-[var(--border-color)] text-xs shrink-0 flex-wrap">
+          <button onclick="expNewFolder('${w.id}')" class="px-2 py-1 rounded hover:bg-black/10">+ New Folder</button>
+          <button onclick="expCmdCopy()" class="px-2 py-1 rounded hover:bg-black/10">Copy</button>
+          <button onclick="expCmdCut()" class="px-2 py-1 rounded hover:bg-black/10">Cut</button>
+          <button onclick="expCmdPaste('${w.id}')" class="px-2 py-1 rounded hover:bg-black/10">Paste</button>
+          <button onclick="expCmdDelete('${w.id}')" class="px-2 py-1 rounded hover:bg-black/10">Delete</button>
+          <button onclick="undo()" class="px-2 py-1 rounded hover:bg-black/10">↩ Undo</button>
+        </div>
+        <div class="flex items-center gap-2 px-3 py-1.5 border-b border-[var(--border-color)] text-xs shrink-0">
+          <button onclick="expUp('${w.id}')" class="px-1.5 py-0.5 rounded hover:bg-black/10">↑</button>
+          <div class="flex-1 px-2 py-1 rounded border border-[var(--border-color)] bg-black/5 truncate">${breadcrumb}</div>
+        </div>
+        <div class="flex flex-1 overflow-hidden">
+          <div class="w-44 border-r border-[var(--border-color)] p-2 text-xs space-y-0.5 overflow-y-auto scroll-thin shrink-0">
+            <div class="px-2 py-1 font-semibold text-[10px] text-[var(--text-secondary)]">QUICK ACCESS</div>
+            <div onclick="expNav('${w.id}', ['C:','Users','Learner','Documents'])" class="px-2 py-1.5 rounded hover:bg-black/10 cursor-pointer">📄 Documents</div>
+            <div onclick="expNav('${w.id}', ['C:','Users','Learner','Downloads'])" class="px-2 py-1.5 rounded hover:bg-black/10 cursor-pointer">⬇️ Downloads</div>
+            <div onclick="expNav('${w.id}', ['RECYCLE_BIN'])" class="px-2 py-1.5 rounded hover:bg-black/10 cursor-pointer">🗑️ Recycle Bin</div>
+            <div class="px-2 py-1 pt-3 font-semibold text-[10px] text-[var(--text-secondary)]">THIS PC</div>
+            <div onclick="expNav('${w.id}', ['THIS_PC'])" class="px-2 py-1.5 rounded hover:bg-black/10 cursor-pointer">💻 This PC</div>
+            <div onclick="expNav('${w.id}', ['C:'])" ondragover="event.preventDefault()" ondrop="expDrop(event, '${w.id}', ['C:'])" class="px-2 py-1.5 rounded hover:bg-black/10 cursor-pointer">💽 Local Disk (C:)</div>
+            <div onclick="expNav('${w.id}', ['S:'])" ondragover="event.preventDefault()" ondrop="expDrop(event, '${w.id}', ['S:'])" class="px-2 py-1.5 rounded hover:bg-black/10 cursor-pointer">🌐 Shared (S:)</div>
+            <div onclick="expNav('${w.id}', ['F:'])" ondragover="event.preventDefault()" ondrop="expDrop(event, '${w.id}', ['F:'])" class="px-2 py-1.5 rounded hover:bg-black/10 cursor-pointer">🔌 USB Drive (F:)</div>
+          </div>
+          <div class="flex-1 overflow-y-auto scroll-thin">${mainContent}</div>
+        </div>
+      `;
+    }
+
+    function expNav(winId, newPath) {
+      const w = windows.find(x => x.id === winId);
+      if (!w) return;
+      w.opts.path = newPath;
+      selectedItem = null;
+      populateWindowBody(w);
+    }
+    function expUp(winId) {
+      const w = windows.find(x => x.id === winId);
+      if (!w) return;
+      if (w.opts.path.length > 1 && w.opts.path[0] !== 'THIS_PC' && w.opts.path[0] !== 'RECYCLE_BIN') {
+        w.opts.path = w.opts.path.slice(0, -1);
+      } else {
+        w.opts.path = ['THIS_PC'];
+      }
+      populateWindowBody(w);
+    }
+    function selectExpItem(winId, path, name) {
+      selectedItem = { path, name };
+      refreshExplorers();
+    }
+    function openExpItem(winId, path, name) {
+      const item = getFolderChildren(path)[name];
+      if (!item) return;
+      if (item.type === 'folder') {
+        expNav(winId, [...path, name]);
+      } else if (item.app === 'pdf') {
+        openApp('word', { filePath: path, fileName: name, content: item.content, readOnly: true });
+      } else {
+        openApp(item.app || 'notepad', { filePath: path, fileName: name, content: item.content || '' });
+      }
+    }
+    function expNewFolder(winId) {
+      const w = windows.find(x => x.id === winId);
+      if (!w || w.opts.path[0] === 'THIS_PC' || w.opts.path[0] === 'RECYCLE_BIN') return;
+      const name = prompt('New folder name:', 'New Folder');
+      if (!name) return;
+      pushUndo();
+      getFolderChildren(w.opts.path)[name] = { type: 'folder', children: {} };
+      saveState();
+      refreshExplorers();
+    }
+    function expCmdCopy() {
+      if (!selectedItem) return toast('Select a file first');
+      const item = getFolderChildren(selectedItem.path)[selectedItem.name];
+      if (!item) return;
+      clipboard = { action: 'copy', path: selectedItem.path, name: selectedItem.name, item: JSON.parse(JSON.stringify(item)) };
+      toast(`Copied "${selectedItem.name}"`);
+    }
+    function expCmdCut() {
+      if (!selectedItem) return toast('Select a file first');
+      const item = getFolderChildren(selectedItem.path)[selectedItem.name];
+      if (!item) return;
+      clipboard = { action: 'cut', path: selectedItem.path, name: selectedItem.name, item: JSON.parse(JSON.stringify(item)) };
+      toast(`Cut "${selectedItem.name}"`);
+    }
+    function expCmdPaste(winId) {
+      const w = windows.find(x => x.id === winId);
+      if (!w || !clipboard.item) return toast('Clipboard is empty');
+      if (w.opts.path[0] === 'THIS_PC' || w.opts.path[0] === 'RECYCLE_BIN') return;
+      pushUndo();
+      const dest = getFolderChildren(w.opts.path);
+      dest[clipboard.name] = JSON.parse(JSON.stringify(clipboard.item));
+      if (clipboard.action === 'cut') {
+        delete getFolderChildren(clipboard.path)[clipboard.name];
+        clipboard = { action: null, path: null, name: null, item: null };
+      }
+      saveState();
+      refreshExplorers();
+      toast('Pasted successfully');
+    }
+    function expCmdDelete(winId) {
+      if (!selectedItem) return toast('Select a file to delete');
+      pushUndo();
+      const folder = getFolderChildren(selectedItem.path);
+      const item = folder[selectedItem.name];
+      if (!item) return;
+      state.recycleBin.push({ name: selectedItem.name, type: item.type, item, originPath: selectedItem.path });
+      delete folder[selectedItem.name];
+      selectedItem = null;
+      saveState();
+      refreshExplorers();
+      toast('Moved to Recycle Bin');
+    }
+    function restoreFromBin(idx) {
+      const entry = state.recycleBin.splice(idx, 1)[0];
+      if (!entry) return;
+      const dest = getFolderChildren(entry.originPath);
+      if (dest) dest[entry.name] = entry.item;
+      saveState();
+      refreshExplorers();
+      toast(`Restored "${entry.name}"`);
+    }
+
+    let draggedFile = null;
+    function expDragStart(e, path, name) {
+      draggedFile = { path, name };
+    }
+    function expDrop(e, winId, destPath) {
+      e.preventDefault();
+      if (!draggedFile) return;
+      if (destPath[0] === 'S:' && !state.settings.wifi) return toast('Cannot move: S: Network is disconnected');
+      if (destPath[0] === 'F:' && !state.vfs['F:'].mounted) return toast('Cannot move: F: USB Drive is ejected');
+      const srcFolder = getFolderChildren(draggedFile.path);
+      const item = srcFolder[draggedFile.name];
+      if (!item) return;
+      pushUndo();
+      getFolderChildren(destPath)[draggedFile.name] = JSON.parse(JSON.stringify(item));
+      if (draggedFile.path[0] === destPath[0]) {
+        delete srcFolder[draggedFile.name];
+      }
+      toast(`${draggedFile.path[0] === destPath[0] ? 'Moved' : 'Copied'} "${draggedFile.name}" to ${destPath.join('\\')}`);
+      draggedFile = null;
+      saveState();
+      refreshExplorers();
+    }
+
+    function showExpCtx(e, winId, path, name) {
+      e.preventDefault();
+      selectedItem = { path, name };
+      refreshExplorers();
+      const menu = document.getElementById('context-menu');
+      menu.style.left = Math.min(e.clientX, window.innerWidth - 190) + 'px';
+      menu.style.top = Math.min(e.clientY, window.innerHeight - 220) + 'px';
+      menu.innerHTML = `
+        <div class="ctx-item" onclick="hideContextMenu(); openExpItem('${winId}', ${JSON.stringify(path).replace(/"/g, '&quot;')}, '${name}')">Open</div>
+        <div class="ctx-item" onclick="hideContextMenu(); expCmdCopy()">Copy <span>Ctrl+C</span></div>
+        <div class="ctx-item" onclick="hideContextMenu(); expCmdCut()">Cut <span>Ctrl+X</span></div>
+        <div class="ctx-item" onclick="hideContextMenu(); renameSelected()">Rename <span>F2</span></div>
+        <div class="ctx-item text-red-500" onclick="hideContextMenu(); expCmdDelete('${winId}')">Delete <span>Del</span></div>
+      `;
+      menu.classList.remove('hidden');
+    }
+    function hideContextMenu() {
+      document.getElementById('context-menu').classList.add('hidden');
+    }
+    function renameSelected() {
+      if (!selectedItem) return;
+      const newName = prompt('Rename to:', selectedItem.name);
+      if (!newName || newName === selectedItem.name) return;
+      pushUndo();
+      const folder = getFolderChildren(selectedItem.path);
+      folder[newName] = folder[selectedItem.name];
+      delete folder[selectedItem.name];
+      selectedItem.name = newName;
+      saveState();
+      refreshExplorers();
+    }
+
+    /* WORD APP WITH SIMULATED PRINT DIALOG */
+    function renderWord(w, body) {
+      const content = w.opts.content ?? "Type your document here...\n\nTip: Click File > Print (or press Ctrl+P) to choose one of 3 printers or Microsoft Print to PDF.";
+      const mode = w.opts.wordMode || 'edit';
+
+      if (mode === 'print') {
+        const selectedPrinter = w.opts.selectedPrinter || PRINTERS[0].id;
+        const copies = w.opts.copies || 1;
+        const range = w.opts.range || 'all';
+        const orientation = w.opts.orientation || 'portrait';
+
+        body.innerHTML = `
+          <div class="flex flex-1 overflow-hidden text-xs">
+            <!-- Left Print Sidebar -->
+            <div class="w-64 p-4 border-r border-[var(--border-color)] flex flex-col gap-3 overflow-y-auto scroll-thin bg-[#2b579a]/5">
+              <button onclick="setWordMode('${w.id}', 'edit')" class="self-start px-2 py-1 rounded hover:bg-black/10 font-medium">← Back to Document</button>
+              <div class="text-lg font-semibold">Print</div>
+              <button onclick="executePrintJob('${w.id}')" class="w-full py-2.5 rounded-md bg-[#2b579a] hover:bg-[#1e3f73] text-white font-semibold flex items-center justify-center gap-2 shadow">
+                🖨️ Print
+              </button>
+              <div>
+                <label class="font-semibold block mb-1">Copies</label>
+                <input id="print-copies-${w.id}" type="number" min="1" max="99" value="${copies}" onchange="updateWordPrintOpt('${w.id}','copies',this.value)"
+                  class="w-full px-2 py-1.5 rounded border border-[var(--border-color)] bg-[var(--bg-surface)]" />
+              </div>
+              <div>
+                <label class="font-semibold block mb-1">Printer</label>
+                <select id="print-printer-${w.id}" onchange="updateWordPrintOpt('${w.id}','selectedPrinter',this.value)"
+                  class="w-full px-2 py-2 rounded border border-[var(--border-color)] bg-[var(--bg-surface)]">
+                  ${PRINTERS.map(pr => `<option value="${pr.id}" ${pr.id === selectedPrinter ? 'selected' : ''}>${pr.name} — ${pr.status}</option>`).join('')}
+                </select>
+                <div class="text-[11px] text-[var(--text-secondary)] mt-1">
+                  ${(() => {
+                    const pr = PRINTERS.find(x => x.id === selectedPrinter) || PRINTERS[0];
+                    return pr.type === 'pdf'
+                      ? 'Exports a simulated .pdf file directly to C:\\Users\\Learner\\Documents'
+                      : `Location: ${pr.location} • Status: ${pr.status}`;
+                  })()}
+                </div>
+              </div>
+              <div>
+                <label class="font-semibold block mb-1">Settings</label>
+                <select onchange="updateWordPrintOpt('${w.id}','range',this.value)"
+                  class="w-full px-2 py-1.5 rounded border border-[var(--border-color)] bg-[var(--bg-surface)] mb-2">
+                  <option value="all" ${range === 'all' ? 'selected' : ''}>Print All Pages</option>
+                  <option value="current" ${range === 'current' ? 'selected' : ''}>Print Current Page</option>
+                </select>
+                <select onchange="updateWordPrintOpt('${w.id}','orientation',this.value)"
+                  class="w-full px-2 py-1.5 rounded border border-[var(--border-color)] bg-[var(--bg-surface)]">
+                  <option value="portrait" ${orientation === 'portrait' ? 'selected' : ''}>Portrait Orientation</option>
+                  <option value="landscape" ${orientation === 'landscape' ? 'selected' : ''}>Landscape Orientation</option>
+                </select>
+              </div>
+            </div>
+            <!-- Right Live Print Preview -->
+            <div class="flex-1 bg-neutral-200 dark:bg-neutral-800 p-6 flex items-center justify-center overflow-auto">
+              <div class="bg-white text-black shadow-2xl p-8 whitespace-pre-wrap text-[11px] leading-relaxed font-serif transition-all ${orientation === 'landscape' ? 'w-[420px] h-[300px]' : 'w-[300px] h-[400px]'} overflow-hidden">
+                ${(w.opts.draftText !== undefined ? w.opts.draftText : content).replace(/</g, '&lt;')}
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      body.innerHTML = `
+        <div class="flex items-center gap-2 px-3 py-1.5 bg-[#2b579a] text-white text-xs shrink-0">
+          <span class="font-semibold mr-2">Word</span>
+          <button onclick="saveWordFile('${w.id}')" class="px-2 py-1 rounded hover:bg-white/20">💾 Save</button>
+          <button onclick="setWordMode('${w.id}', 'print')" class="px-2.5 py-1 rounded bg-white/15 hover:bg-white/30 font-medium">🖨️ Print (Ctrl+P)</button>
+          <span class="ml-auto opacity-80">${w.opts.fileName || 'Document1.docx'}</span>
+        </div>
+        <div class="flex-1 bg-neutral-100 dark:bg-neutral-900 p-4 flex justify-center overflow-y-auto scroll-thin">
+          <textarea id="word-area-${w.id}" oninput="syncWordDraft('${w.id}', this.value)"
+            class="w-full max-w-[560px] min-h-[340px] bg-white text-black p-6 shadow-md rounded outline-none text-sm leading-relaxed font-serif resize-none">${w.opts.draftText !== undefined ? w.opts.draftText : content}</textarea>
+        </div>
+      `;
+    }
+
+    function syncWordDraft(winId, val) {
+      const w = windows.find(x => x.id === winId);
+      if (w) w.opts.draftText = val;
+    }
+    function setWordMode(winId, mode) {
+      const w = windows.find(x => x.id === winId);
+      if (!w) return;
+      w.opts.wordMode = mode;
+      populateWindowBody(w);
+    }
+    function updateWordPrintOpt(winId, key, val) {
+      const w = windows.find(x => x.id === winId);
+      if (!w) return;
+      w.opts[key] = key === 'copies' ? parseInt(val || 1, 10) : val;
+      if (key === 'selectedPrinter' || key === 'orientation') populateWindowBody(w);
+    }
+    function saveWordFile(winId) {
+      const w = windows.find(x => x.id === winId);
+      if (!w) return;
+      const text = w.opts.draftText !== undefined ? w.opts.draftText : (w.opts.content || '');
+      const path = w.opts.filePath || ['C:', 'Users', 'Learner', 'Documents'];
+      const name = w.opts.fileName || prompt('Save document as:', 'Document1.docx');
+      if (!name) return;
+      w.opts.filePath = path;
+      w.opts.fileName = name;
+      getFolderChildren(path)[name] = { type: 'file', app: 'word', size: Math.max(1, Math.round(text.length / 40)) + ' KB', content: text };
+      saveState();
+      refreshExplorers();
+      toast(`Saved "${name}"`);
+    }
+    function executePrintJob(winId) {
+      const w = windows.find(x => x.id === winId);
+      if (!w) return;
+      const printerId = w.opts.selectedPrinter || PRINTERS[0].id;
+      const printer = PRINTERS.find(p => p.id === printerId) || PRINTERS[0];
+      const copies = w.opts.copies || 1;
+      const text = w.opts.draftText !== undefined ? w.opts.draftText : (w.opts.content || '');
+      const docName = w.opts.fileName || 'Document1.docx';
+
+      if (printer.type === 'pdf') {
+        const defaultPdf = docName.replace(/\.(docx|txt|pdf)$/i, '') + '.pdf';
+        const pdfName = prompt('Save PDF Output As (in Documents):', defaultPdf);
+        if (!pdfName) return;
+        const finalName = pdfName.endsWith('.pdf') ? pdfName : pdfName + '.pdf';
+        getFolderChildren(['C:', 'Users', 'Learner', 'Documents'])[finalName] = {
+          type: 'file',
+          app: 'pdf',
+          size: '42 KB',
+          content: `[PDF EXPORT]\n\n${text}`
+        };
+        state.printedPdfCount = (state.printedPdfCount || 0) + 1;
+        state.printJobs.unshift({ id: Date.now(), doc: finalName, printer: printer.name, copies: 1, status: 'Saved to Documents', time: new Date().toLocaleTimeString() });
+        toast(`PDF saved to Documents: "${finalName}"`);
+      } else {
+        state.printedPhysicalCount = (state.printedPhysicalCount || 0) + 1;
+        state.printJobs.unshift({ id: Date.now(), doc: docName, printer: printer.name, copies, status: 'Printed', time: new Date().toLocaleTimeString() });
+        toast(`Sent ${copies} cop${copies > 1 ? 'ies' : 'y'} of "${docName}" to ${printer.name}`);
+      }
+      saveState();
+      refreshExplorers();
+      w.opts.wordMode = 'edit';
+      populateWindowBody(w);
+    }
+
+    /* PRINT QUEUE APP */
+    function renderPrintQueue(w, body) {
+      body.innerHTML = `
+        <div class="p-3 border-b border-[var(--border-color)] flex items-center justify-between text-xs">
+          <span class="font-semibold">Simulated Print History & Queue</span>
+          <button onclick="state.printJobs=[]; saveState(); refreshExplorers();" class="px-2 py-1 rounded border border-[var(--border-color)] hover:bg-black/10">Clear Queue</button>
+        </div>
+        <div class="flex-1 overflow-y-auto p-3 text-xs space-y-2">
+          ${state.printJobs.length === 0 ? '<div class="text-center text-[var(--text-secondary)] py-8">No print jobs yet. Open Word and press Print!</div>' :
+            state.printJobs.map(j => `
+              <div class="p-2.5 rounded-lg border border-[var(--border-color)] flex items-center justify-between">
+                <div>
+                  <div class="font-semibold">${j.doc} <span class="font-normal text-[var(--text-secondary)]">(${j.copies}x)</span></div>
+                  <div class="text-[11px] text-[var(--text-secondary)]">${j.printer} • ${j.time}</div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-green-500/15 text-green-600 font-medium">${j.status}</span>
+              </div>
+            `).join('')}
+        </div>
+      `;
+    }
+
+    /* EXCEL, NOTEPAD, CALCULATOR, SETTINGS */
+    function renderExcel(w, body) {
+      let data;
+      try { data = JSON.parse(w.opts.content); } catch { data = [["A","B","C"],["10","20",""],["","",""]]; }
+      body.innerHTML = `
+        <div class="px-3 py-1.5 bg-[#217346] text-white text-xs flex justify-between">
+          <span class="font-semibold">Excel</span><span>${w.opts.fileName || 'Book1.xlsx'}</span>
+        </div>
+        <div class="flex-1 overflow-auto p-2">
+          <table class="w-full border-collapse text-xs">
+            ${data.map((row, r) => `<tr>${row.map((cell, c) =>
+              `<td class="border border-[var(--border-color)] p-1"><input value="${cell}" class="w-full bg-transparent outline-none" /></td>`
+            ).join('')}</tr>`).join('')}
+          </table>
+        </div>
+      `;
+    }
+
+    function renderNotepad(w, body) {
+      body.innerHTML = `<textarea class="flex-1 w-full p-3 bg-transparent outline-none text-xs font-mono resize-none">${w.opts.content || ''}</textarea>`;
+    }
+
+    function renderCalc(w, body) {
+      const expr = w.opts.expr || '0';
+      body.innerHTML = `
+        <div class="p-3 flex flex-col flex-1 gap-2">
+          <div id="calc-disp-${w.id}" class="p-3 rounded-lg bg-black/5 text-right text-2xl font-semibold overflow-hidden">${expr}</div>
+          <div class="grid grid-cols-4 gap-1.5 flex-1 text-sm">
+            ${['7','8','9','/','4','5','6','*','1','2','3','-','C','0','=','+'].map(k =>
+              `<button onclick="calcPress('${w.id}','${k}')" class="rounded-md bg-black/5 hover:bg-black/15 font-medium">${k}</button>`
+            ).join('')}
+          </div>
+        </div>
+      `;
+    }
+    function calcPress(winId, k) {
+      const w = windows.find(x => x.id === winId);
+      if (!w) return;
+      let cur = w.opts.expr || '0';
+      if (k === 'C') cur = '0';
+      else if (k === '=') {
+        try { cur = String(Function('"use strict";return (' + cur + ')')()); } catch { cur = 'Error'; }
+      } else {
+        cur = (cur === '0' || cur === 'Error') ? k : cur + k;
+      }
+      w.opts.expr = cur;
+      const d = document.getElementById('calc-disp-' + winId);
+      if (d) d.textContent = cur;
+    }
+
+    function renderSettings(w, body) {
+      const tab = w.opts.tab || 'display';
+      body.innerHTML = `
+        <div class="flex flex-1 overflow-hidden text-xs">
+          <div class="w-44 border-r border-[var(--border-color)] p-2 space-y-1">
+            <div onclick="setTab('${w.id}','display')" class="px-2.5 py-2 rounded cursor-pointer ${tab==='display'?'bg-[var(--accent)] text-white':'hover:bg-black/10'}">🖥️ Display & Night Light</div>
+            <div onclick="setTab('${w.id}','personal')" class="px-2.5 py-2 rounded cursor-pointer ${tab==='personal'?'bg-[var(--accent)] text-white':'hover:bg-black/10'}">🎨 Personalization</div>
+            <div onclick="setTab('${w.id}','network')" class="px-2.5 py-2 rounded cursor-pointer ${tab==='network'?'bg-[var(--accent)] text-white':'hover:bg-black/10'}">📶 Network & Internet</div>
+            <div onclick="setTab('${w.id}','usb')" class="px-2.5 py-2 rounded cursor-pointer ${tab==='usb'?'bg-[var(--accent)] text-white':'hover:bg-black/10'}">🔌 USB Drive (F:)</div>
+          </div>
+          <div class="flex-1 p-5 space-y-4 overflow-y-auto">
+            ${tab === 'display' ? `
+              <div class="text-base font-semibold">Display</div>
+              <label class="flex items-center justify-between p-3 rounded-lg border border-[var(--border-color)]">
+                <span>Night Light (Warm Color Filter)</span>
+                <input type="checkbox" ${state.settings.nightLight?'checked':''} onchange="state.settings.nightLight=this.checked; saveState();" />
+              </label>
+              <div class="p-3 rounded-lg border border-[var(--border-color)] space-y-2">
+                <div class="flex justify-between"><span>Brightness</span><span>${state.settings.brightness}%</span></div>
+                <input type="range" min="30" max="100" value="${state.settings.brightness}" oninput="state.settings.brightness=this.value; saveState();" class="w-full" />
+              </div>
+            ` : tab === 'personal' ? `
+              <div class="text-base font-semibold">Personalization</div>
+              <label class="flex items-center justify-between p-3 rounded-lg border border-[var(--border-color)]">
+                <span>Dark Mode</span>
+                <input type="checkbox" ${state.settings.darkMode?'checked':''} onchange="state.settings.darkMode=this.checked; saveState();" />
+              </label>
+              <div class="grid grid-cols-2 gap-2">
+                ${WALLPAPERS.map((wp, i) => `<div onclick="state.settings.wallpaper=${i}; saveState();" class="h-14 rounded-lg cursor-pointer border-2 ${state.settings.wallpaper===i?'border-[var(--accent)]':'border-transparent'}" style="background:${wp}"></div>`).join('')}
+              </div>
+            ` : tab === 'network' ? `
+              <div class="text-base font-semibold">Network & Internet</div>
+              <label class="flex items-center justify-between p-3 rounded-lg border border-[var(--border-color)]">
+                <div><div class="font-medium">Wi-Fi</div><div class="text-[11px] text-[var(--text-secondary)]">Turning off Wi-Fi disconnects Shared Network (S:)</div></div>
+                <input type="checkbox" ${state.settings.wifi?'checked':''} onchange="state.settings.wifi=this.checked; saveState(); refreshExplorers();" />
+              </label>
+            ` : `
+              <div class="text-base font-semibold">USB Storage (F:)</div>
+              <div class="p-3 rounded-lg border border-[var(--border-color)] flex items-center justify-between">
+                <span>USB Drive (F:) — ${state.vfs['F:'].mounted ? 'Connected' : 'Safely Ejected'}</span>
+                <button onclick="state.vfs['F:'].mounted=!state.vfs['F:'].mounted; saveState(); refreshExplorers(); populateWindowBody(windows.find(x=>x.id==='${w.id}'));" class="px-3 py-1 rounded bg-[var(--accent)] text-white">
+                  ${state.vfs['F:'].mounted ? 'Eject' : 'Reconnect'}
+                </button>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+    function setTab(winId, tab) {
+      const w = windows.find(x => x.id === winId);
+      if (!w) return;
+      w.opts.tab = tab;
+      populateWindowBody(w);
+    }
+    function ejectUsbFromTray() {
+      state.vfs['F:'].mounted = !state.vfs['F:'].mounted;
+      saveState();
+      refreshExplorers();
+      toast(state.vfs['F:'].mounted ? 'USB Drive (F:) reconnected' : 'Safe to Remove Hardware: USB Drive (F:) ejected');
+    }
+
+    /* Guided Missions */
+    function toggleMissions() {
+      const p = document.getElementById('missions-panel');
+      const b = document.getElementById('missions-toggle-btn');
+      p.classList.toggle('hidden');
+      b.classList.toggle('hidden');
+    }
+    function renderMissions() {
+      const missions = [
+        { text: 'Copy Budget_2026.xlsx to F: USB Drive', done: fileExistsInTree(state.vfs['F:'], 'Budget_2026.xlsx') },
+        { text: 'Back up Resume.docx to S: Network Drive', done: fileExistsInTree(state.vfs['S:'], 'Resume.docx') },
+        { text: 'Open Word & print to one of the 3 printers', done: (state.printedPhysicalCount || 0) > 0 },
+        { text: 'Use "Microsoft Print to PDF" in Word', done: (state.printedPdfCount || 0) > 0 },
+        { text: 'Turn on Dark Mode or Night Light', done: state.settings.darkMode || state.settings.nightLight }
+      ];
+      document.getElementById('missions-list').innerHTML = missions.map(m => `
+        <div class="flex items-start gap-2 p-1.5 rounded ${m.done ? 'bg-green-500/15 text-green-700 dark:text-green-300' : 'bg-black/5'}">
+          <span>${m.done ? '✅' : '⬜'}</span>
+          <span class="${m.done ? 'line-through opacity-80' : ''}">${m.text}</span>
+        </div>
+      `).join('');
+    }
+
+    /* Global Keyboard Shortcuts */
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') {
+          const topWord = [...windows].sort((a,b) => b.z - a.z).find(w => w.appType === 'word');
+          if (topWord) { e.preventDefault(); setWordMode(topWord.id, 'print'); }
+        }
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') { e.preventDefault(); expCmdCopy(); }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'x') { e.preventDefault(); expCmdCut(); }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v') {
+        const topExp = [...windows].sort((a,b) => b.z - a.z).find(w => w.appType === 'explorer');
+        if (topExp) { e.preventDefault(); expCmdPaste(topExp.id); }
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
+      if (e.key === 'Delete' && selectedItem) {
+        const topExp = [...windows].sort((a,b) => b.z - a.z).find(w => w.appType === 'explorer');
+        if (topExp) expCmdDelete(topExp.id);
+      }
+      if (e.key === 'F2' && selectedItem) { e.preventDefault(); renameSelected(); }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') {
+        const topWord = [...windows].sort((a,b) => b.z - a.z).find(w => w.appType === 'word');
+        if (topWord) { e.preventDefault(); setWordMode(topWord.id, 'print'); }
+      }
+    });
+
+    /* Init */
+    applySettingsVisuals();
+    renderDesktop();
+    renderMissions();
+    updateTray();
+  </script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+win11-sim/
+├── index.html
+├── css/
+│   ├── theme.css              # Mica/Acrylic tokens, dark mode, night light, wallpapers
+│   └── shell.css              # Desktop grid, taskbar, security overlay, window chrome
+├── data/
+│   ├── tasks.json             # Declarative guided missions & validation rules
+│   ├── printers.json          # 3 lab printers + Microsoft Print to PDF
+│   └── vfs-seed.json          # Default C:, S:, F:, OneDrive cloud tree & scenarios
+└── js/
+    ├── main.js                # Entry point, JSON loader, shortcut router, event bus
+    ├── state.js               # Persistent state, undo stack, auth/password helpers
+    ├── vfs.js                 # Drive ops, ZIP compress/extract, Save-As picker
+    ├── security-overlay.js    # Simulated Ctrl+Alt+Del security screen & Task Manager
+    └── apps/
+        ├── explorer.js        # File Explorer + drag/drop + ZIP/Unzip
+        ├── word.js            # Word editor + 3-printer/PDF dialog + Save to OneDrive
+        ├── onedrive.js        # Sign-in, sync status, cloud files, password change
+        ├── edge.js            # Simulated browser with Downloads -> VFS
+        ├── taskmgr.js         # Process list + End Task + simulated freeze trigger
+        └── utilities.js       # Snipping Tool, Sticky Notes, CMD/Run, Report export

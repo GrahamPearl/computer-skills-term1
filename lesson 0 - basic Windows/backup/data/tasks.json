@@ -1,0 +1,104 @@
+{
+  "version": "1.1",
+  "missions": [
+    {
+      "id": "copy_usb",
+      "title": "Copy Budget_2026.xlsx to F: USB Drive",
+      "rule": {
+        "type": "fileExists",
+        "drive": "F:",
+        "filename": "Budget_2026.xlsx"
+      }
+    },
+    {
+      "id": "onedrive_sync",
+      "title": "Sign in to OneDrive and save Resume.docx to cloud",
+      "rule": {
+        "type": "onedriveFileExists",
+        "filename": "Resume.docx"
+      }
+    },
+    {
+      "id": "print_pdf",
+      "title": "Export a PDF using Microsoft Print to PDF",
+      "rule": {
+        "type": "counterMin",
+        "field": "printedPdfCount",
+        "min": 1
+      }
+    },
+    {
+      "id": "kill_frozen_app",
+      "title": "Use Ctrl+Alt+Del -> Task Manager to End Task on a frozen app",
+      "rule": {
+        "type": "counterMin",
+        "field": "tasksKilled",
+        "min": 1
+      }
+    },
+    {
+      "id": "password_rotated",
+      "title": "Change your account/OneDrive password in Settings or Security screen",
+      "rule": {
+        "type": "flag",
+        "field": "passwordChanged"
+      }
+    },
+    {
+      "id": "visit_moodle_hhs",
+      "title": "Open simulated browser and visit moodle.hhs.co.za",
+      "rule": {
+        "type": "browserVisited",
+        "urlContains": "moodle.hhs.co.za"
+      }
+    },
+    {
+      "id": "teams_via_google",
+      "title": "Go to www.google.com, search MS Teams, and open the Teams log-in link",
+      "rule": {
+        "type": "browserFlow",
+        "steps": [
+          "www.google.com",
+          "search:ms teams",
+          "https://www.microsoft.com/en-us/microsoft-teams/log-in"
+        ]
+      }
+    },
+    {
+      "id": "chrome_no_signin_no_default",
+      "title": "Open Chrome without signing in or setting it as default browser",
+      "rule": {
+        "type": "chromeGuardrail"
+      }
+    },
+    {
+      "id": "cmd_net_diagnostics",
+      "title": "In CMD, run ping, tracert, and ipconfig",
+      "rule": {
+        "type": "cmdCommandsRequired",
+        "commands": [
+          "ping",
+          "tracert",
+          "ipconfig"
+        ]
+      }
+    },
+    {
+      "id": "cmd_basic_ops",
+      "title": "In CMD, practice basic commands (dir, cd, echo, cls or type)",
+      "rule": {
+        "type": "cmdBasicOps"
+      }
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "jammed_printer",
+      "label": "Lab Drill: Printer Jam + Frozen Word",
+      "printerOverride": {
+        "hp_laser_room12": "Error - Paper Jam"
+      },
+      "spawnFrozenApp": "word"
+    }
+  ]
+}

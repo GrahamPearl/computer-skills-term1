@@ -1,0 +1,12 @@
+TypeCraft_LAN/
+├── lan_server.py
+├── index.html
+├── css/
+│   └── styles.css
+├── js/
+│   └── app.js
+├── avatars/          <-- Drop small PNG/JPG/SVG/WebP images here!
+├── icons/
+├── images/
+└── data/
+    └── typecraft_data.json  (auto-created)

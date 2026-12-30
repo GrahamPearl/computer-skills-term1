@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TypeCraft LAN — Offline School Typing Tutor</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="theme-learner">
+
+  <!-- Top Navigation Bar -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">T</div>
+        <div>
+          TypeCraft <span style="color: var(--primary);">LAN</span>
+          <span class="brand-badge" id="lanStatusBadge">Offline Ready</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Main Navigation">
+        <button class="nav-btn active" data-view="arenaView" onclick="switchView('arenaView')">
+          ⌨️ Typing Arena
+        </button>
+        <button class="nav-btn" data-view="battleView" onclick="switchView('battleView')">
+          ⚔️ Battle Mode
+        </button>
+        <button class="nav-btn" data-view="leaderboardView" onclick="switchView('leaderboardView')">
+          🏆 Leaderboard
+        </button>
+        <button class="nav-btn" data-view="teacherView" onclick="handleTeacherTabClick()">
+          👩‍🏫 Teacher Portal
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- 1. STUDENT TYPING ARENA -->
+    <section id="arenaView" class="view-section active">
+      <div class="auth-banner" id="forcedSessionBanner" style="display: none; background: #eff6ff; border-color: #60a5fa; color: #1e3a8a;">
+        <div class="flex-gap">
+          <strong id="forcedSessionTitle">📡 Forced Class Activity</strong>
+          <span class="text-sm" id="forcedSessionSubtitle">Synchronized with teacher's clock.</span>
+        </div>
+        <span class="badge badge-blue font-mono" id="forcedSessionCountdown">Starting soon...</span>
+      </div>
+
+      <div class="auth-banner signed-out" id="arenaAuthBanner">
+        <div class="flex-gap">
+          <span id="arenaAvatarSlot"></span>
+          <div>
+            <strong id="arenaAuthStatus">Not signed in.</strong>
+            <div class="text-sm" id="arenaAuthHint">Select your class, name (Admin No.), and enter your 4-digit PIN to begin.</div>
+          </div>
+        </div>
+        <div class="flex-gap" id="arenaAuthActions">
+          <button type="button" class="btn btn-secondary btn-sm" id="btnChooseAvatar" style="display: none;" onclick="openAvatarPicker()">🖼️ Choose Avatar</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnArenaSignOut" style="display: none;" onclick="signOutLearner()">Sign Out</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="setup-grid" id="arenaLoginRow" style="margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border-light);">
+          <div>
+            <label class="form-label" for="arenaClassSelect">1. Select Class</label>
+            <select id="arenaClassSelect" class="form-control" onchange="populateArenaStudentsForClass()"></select>
+          </div>
+          <div>
+            <label class="form-label" for="arenaStudentSelect">2. Learner Name (Admin No.)</label>
+            <select id="arenaStudentSelect" class="form-control"></select>
+          </div>
+          <div>
+            <label class="form-label" for="arenaPinInput">3. 4-Digit PIN</label>
+            <div class="flex-gap" style="flex-wrap: nowrap;">
+              <input type="password" id="arenaPinInput" class="form-control font-mono" maxlength="4" inputmode="numeric" placeholder="••••" style="letter-spacing: 0.25em; text-align: center;" onkeydown="if(event.key==='Enter'){event.preventDefault(); signInLearner();}">
+              <button type="button" class="btn btn-primary" onclick="signInLearner()">Sign In</button>
+            </div>
+            <div id="arenaPinError" class="text-xs" style="color: var(--danger); margin-top: 0.25rem; display: none;">Invalid 4-digit PIN.</div>
+          </div>
+        </div>
+
+        <div class="setup-grid">
+          <div>
+            <label class="form-label" for="arenaLessonSelect">Activity / Lesson</label>
+            <select id="arenaLessonSelect" class="form-control" onchange="loadSelectedLesson()"></select>
+          </div>
+          <div>
+            <label class="form-label">Activity Duration</label>
+            <div class="duration-pills" id="durationPills">
+              <button type="button" class="duration-pill active" data-minutes="1" onclick="setDuration(1)">1 min</button>
+              <button type="button" class="duration-pill" data-minutes="3" onclick="setDuration(3)">3 min</button>
+              <button type="button" class="duration-pill" data-minutes="5" onclick="setDuration(5)">5 min</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-strip">
+        <div class="stat-box">
+          <div class="stat-label">Time Remaining</div>
+          <div class="stat-value primary" id="liveTimer">01:00</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Live WPM</div>
+          <div class="stat-value" id="liveWpm">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Accuracy</div>
+          <div class="stat-value success" id="liveAccuracy">100%</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Chars / Errors</div>
+          <div class="stat-value" style="font-size: 1.35rem; margin-top: 0.35rem;">
+            <span id="liveChars">0</span> <span class="text-muted">/</span> <span id="liveErrors" style="color: var(--danger);">0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="typingProgressBar"></div>
+      </div>
+
+      <div class="typing-wrapper" id="typingWrapper" onclick="focusTypingInput()">
+        <input type="text" id="hiddenTypingInput" class="hidden-typing-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+        <div class="typing-text-display" id="typingTextDisplay"></div>
+        <div class="arena-hint">
+          <div class="flex-gap">
+            <span class="badge badge-blue" id="lessonMetaBadge">Warmup</span>
+            <span id="arenaStatusText">Click here and start typing to begin the timer.</span>
+          </div>
+          <div class="flex-gap">
+            <label class="toggle-label">
+              <input type="checkbox" id="toggleKeyboardHint" onchange="toggleKeyboard()">
+              Show Key Hint Bar
+            </label>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); restartActivity();">↻ Restart</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); nextLesson();">Next Passage →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="keyboard-card" id="keyboardCard">
+        <div class="flex-between" style="margin-bottom: 0.5rem;">
+          <span class="text-xs font-mono" style="font-weight: 700; color: var(--text-muted);">
+            NEXT KEY: <strong id="nextKeyLabel" style="color: var(--primary); font-size: 0.9rem;">—</strong>
+          </span>
+          <span class="text-xs text-muted">Visual guide for touch typing</span>
+        </div>
+        <div id="virtualKeyboard"></div>
+      </div>
+    </section>
+
+    <!-- 2. BATTLE MODE (1v1 ONLINE TYPING DUEL) -->
+    <section id="battleView" class="view-section">
+      <div class="card" id="battleLobbyCard">
+        <div class="flex-between" style="margin-bottom: 1rem;">
+          <div>
+            <h2>⚔️ Battle Mode Lobby</h2>
+            <p class="text-sm text-muted">Challenge an online classmate to type the exact same text. Battle Score = WPM × Accuracy² × 10.</p>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="refreshBattleLobby()">↻ Refresh Online List</button>
+        </div>
+
+        <div id="battleIncomingBox" style="display: none; margin-bottom: 1rem; padding: 1rem; border-radius: var(--radius-md); background: var(--warning-bg); border: 1px solid #fcd34d;"></div>
+
+        <div class="grid-2" style="align-items: start;">
+          <div>
+            <h3 style="margin-bottom: 0.65rem;">Online Learners</h3>
+            <div id="onlineLearnersList" style="display: flex; flex-direction: column; gap: 0.5rem;"></div>
+          </div>
+          <div style="background: var(--bg-subtle); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-light);">
+            <h3 style="margin-bottom: 0.65rem;">Battle Settings</h3>
+            <div style="margin-bottom: 0.75rem;">
+              <label class="form-label" for="battleActivitySelect">Activity Passage</label>
+              <select id="battleActivitySelect" class="form-control"></select>
+            </div>
+            <div style="margin-bottom: 0.75rem;">
+              <label class="form-label" for="battleDurationSelect">Battle Duration</label>
+              <select id="battleDurationSelect" class="form-control">
+                <option value="60">1 minute (Sprint)</option>
+                <option value="180">3 minutes (Standard)</option>
+                <option value="300">5 minutes (Endurance)</option>
+              </select>
+            </div>
+        <!-- Class Tournament Bracket (Knockout) -->
+        <div style="margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--border-light);">
+          <div class="flex-between" style="margin-bottom: 0.65rem;">
+            <div>
+              <h3>🏆 Class Tournament Bracket (Knockout)</h3>
+              <p class="text-xs text-muted">Quick 4- or 8-learner bracket for the projector screen. Click a learner to advance them.</p>
+            </div>
+            <div class="flex-gap">
+              <button class="btn btn-primary btn-sm" onclick="generateTournamentBracket(4)">+ 4-Learner Bracket</button>
+              <button class="btn btn-primary btn-sm" onclick="generateTournamentBracket(8)">+ 8-Learner Bracket</button>
+              <button class="btn btn-secondary btn-sm" onclick="clearTournamentBracket()">Clear</button>
+            </div>
+          </div>
+          <div id="tournamentBracketView" class="bracket-grid"></div>
+        </div>
+
+            <p class="text-xs text-muted">Select an online learner on the left and click <strong>Challenge</strong> to start a 1v1 duel.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Battle Race Arena -->
+      <div class="card" id="battleArenaCard" style="display: none;">
+        <div class="flex-between" style="margin-bottom: 1rem;">
+          <div>
+            <h2 id="battleMatchTitle">Battle in Progress</h2>
+            <p class="text-sm text-muted" id="battleStatusLine">Get ready...</p>
+          </div>
+          <div class="flex-gap">
+            <span class="combo-pill" id="battleComboPill">🔥 0 Streak (1.0×)</span>
+            <span class="badge badge-blue font-mono" id="battleTimerBadge" style="font-size: 1rem; padding: 0.4rem 0.8rem;">01:00</span>
+            <button class="btn btn-primary btn-sm" id="btnBattleRematch" style="display:none;" onclick="requestBattleRematch()">↻ Rematch (Best of 3)</button>
+            <button class="btn btn-secondary btn-sm" onclick="leaveBattleArena()">← Back to Lobby</button>
+          </div>
+        </div>
+
+        <div class="battle-lanes">
+          <div class="battle-lane" id="battleLaneP1">
+            <div class="flex-between">
+              <div class="flex-gap" id="battleP1Identity"></div>
+              <div class="font-mono text-sm"><strong id="battleP1Wpm">0</strong> WPM • <strong id="battleP1Acc">100%</strong> • Score: <strong id="battleP1Score" style="color:var(--primary);">0</strong> <span id="battleP1Badges"></span></div>
+            </div>
+            <div class="progress-track" style="margin: 0.5rem 0 0;"><div class="progress-fill" id="battleP1Bar"></div></div>
+          </div>
+          <div class="battle-lane" id="battleLaneP2">
+            <div class="flex-between">
+              <div class="flex-gap" id="battleP2Identity"></div>
+              <div class="font-mono text-sm"><strong id="battleP2Wpm">0</strong> WPM • <strong id="battleP2Acc">100%</strong> • Score: <strong id="battleP2Score" style="color:var(--primary);">0</strong> <span id="battleP2Badges"></span></div>
+            </div>
+            <div class="progress-track" style="margin: 0.5rem 0 0;"><div class="progress-fill" id="battleP2Bar" style="background: linear-gradient(90deg, #16a34a, #22c55e);"></div></div>
+          </div>
+        </div>
+
+        <div class="typing-wrapper" id="battleTypingWrapper" onclick="focusBattleInput()" style="margin-top: 1rem;">
+          <input type="text" id="battleHiddenInput" class="hidden-typing-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+          <div class="typing-text-display" id="battleTextDisplay"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. LEADERBOARD -->
+    <section id="leaderboardView" class="view-section">
+      <div class="stats-strip" style="margin-top: 0;">
+        <div class="stat-box"><div class="stat-label">Top WPM</div><div class="stat-value primary" id="lbTopWpm">0</div></div>
+        <div class="stat-box"><div class="stat-label">Class Avg WPM</div><div class="stat-value" id="lbAvgWpm">0</div></div>
+        <div class="stat-box"><div class="stat-label">Avg Accuracy</div><div class="stat-value success" id="lbAvgAcc">0%</div></div>
+        <div class="stat-box"><div class="stat-label">Total Tests Taken</div><div class="stat-value warning" id="lbTotalTests">0</div></div>
+      </div>
+
+      <div class="card">
+        <div class="flex-between" style="margin-bottom: 1rem;">
+          <div>
+            <h2>Class Leaderboard</h2>
+            <p class="text-sm text-muted">Ranked by Words Per Minute (WPM) and accuracy. Click column headers to sort.</p>
+          </div>
+          <div class="flex-gap">
+            <select id="lbFilterClass" class="form-control" style="width: auto; min-width: 140px;" onchange="renderLeaderboard()"><option value="ALL">All Classes</option></select>
+            <select id="lbFilterLesson" class="form-control" style="width: auto; min-width: 190px;" onchange="renderLeaderboard()"><option value="ALL">All Activities</option></select>
+            <select id="lbFilterDuration" class="form-control" style="width: auto; min-width: 120px;" onchange="renderLeaderboard()">
+              <option value="ALL">All Durations</option>
+              <option value="1">1 min</option>
+              <option value="3">3 min</option>
+              <option value="5">5 min</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th onclick="sortLeaderboard('studentName')">Learner ↕</th>
+                <th onclick="sortLeaderboard('adminNo')">Admin No. ↕</th>
+                <th onclick="sortLeaderboard('className')">Class ↕</th>
+                <th onclick="sortLeaderboard('activityTitle')">Activity ↕</th>
+                <th onclick="sortLeaderboard('durationSec')">Duration ↕</th>
+                <th onclick="sortLeaderboard('wpm')">WPM ↕</th>
+                <th onclick="sortLeaderboard('accuracy')">Accuracy % ↕</th>
+                <th onclick="sortLeaderboard('errors')">Errors ↕</th>
+                <th onclick="sortLeaderboard('timestamp')">Date ↕</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. TEACHER PORTAL -->
+    <section id="teacherView" class="view-section">
+      <div class="card">
+        <div class="flex-between" style="margin-bottom: 1rem;">
+          <div>
+            <h2>Teacher Portal</h2>
+            <p class="text-sm text-muted">Manage classes, learner accounts, avatars, typing activities, and live forced sessions.</p>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="lockTeacherPortal()">🔒 Lock Portal</button>
+        </div>
+
+        <div class="sub-tabs">
+          <button class="sub-tab-btn active" data-panel="panelClasses" onclick="switchTeacherTab('panelClasses')">🏫 Classes</button>
+          <button class="sub-tab-btn" data-panel="panelStudents" onclick="switchTeacherTab('panelStudents')">👥 Learners / Roster</button>
+          <button class="sub-tab-btn" data-panel="panelLessons" onclick="switchTeacherTab('panelLessons')">📚 Activities Editor</button>
+          <button class="sub-tab-btn" data-panel="panelLiveSession" onclick="switchTeacherTab('panelLiveSession')">📡 Live Session</button>
+          <button class="sub-tab-btn" data-panel="panelAnalytics" onclick="switchTeacherTab('panelAnalytics'); renderTeacherAnalytics();">📈 Analytics</button>
+          <button class="sub-tab-btn" data-panel="panelHistory" onclick="switchTeacherTab('panelHistory'); loadClassHistory();">📜 Class History</button>
+          <button class="sub-tab-btn" data-panel="panelData" onclick="switchTeacherTab('panelData')">💾 Data & Export</button>
+        </div>
+
+        <div id="panelClasses" class="teacher-panel active">
+          <div class="grid-2" style="align-items: start;">
+            <div style="background: var(--bg-subtle); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-light);">
+              <h3 style="margin-bottom: 0.75rem;">Create New Class</h3>
+              <form id="classForm" onsubmit="addClass(event)">
+                <div style="margin-bottom: 0.75rem;">
+                  <label class="form-label" for="newClassNameInput">Class Name</label>
+                  <input type="text" id="newClassNameInput" class="form-control" required placeholder="e.g. Grade 9B">
+                </div>
+                <button type="submit" class="btn btn-primary">+ Create Class</button>
+              </form>
+            </div>
+            <div>
+              <h3 style="margin-bottom: 0.75rem;">Existing Classes (<span id="classesCount">0</span>)</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Class Name</th><th>Learners</th><th>Actions</th></tr></thead>
+                  <tbody id="teacherClassesTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="panelLessons" class="teacher-panel">
+          <div class="grid-2" style="align-items: start;">
+            <div style="background: var(--bg-subtle); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-light);">
+              <h3 id="lessonFormTitle" style="margin-bottom: 0.75rem;">Create New Typing Activity</h3>
+              <form id="lessonForm" onsubmit="saveLesson(event)">
+                <input type="hidden" id="editLessonId">
+                <div style="margin-bottom: 0.75rem;">
+                  <label class="form-label" for="lessonTitleInput">Activity Title</label>
+                  <input type="text" id="lessonTitleInput" class="form-control" required placeholder="e.g. Grade 8 Punctuation Drill">
+                </div>
+                <div class="grid-2" style="gap: 0.75rem; margin-bottom: 0.75rem;">
+                  <div>
+                    <label class="form-label" for="lessonCategoryInput">Category</label>
+                    <select id="lessonCategoryInput" class="form-control">
+                      <option value="Warm-up">Warm-up</option>
+                      <option value="Narrative">Narrative</option>
+                      <option value="Technical">Technical</option>
+                      <option value="Speed Drill">Speed Drill</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="form-label" for="lessonDifficultyInput">Difficulty</label>
+                    <select id="lessonDifficultyInput" class="form-control">
+                      <option value="Beginner">Beginner</option>
+                      <option value="Intermediate">Intermediate</option>
+                      <option value="Advanced">Advanced</option>
+                    </select>
+                  </div>
+                </div>
+                <div style="margin-bottom: 0.75rem;">
+                  <label class="form-label" for="lessonDurationInput">Default Duration</label>
+                  <select id="lessonDurationInput" class="form-control">
+                    <option value="60">1 min (60 sec)</option>
+                    <option value="180">3 min (180 sec)</option>
+                    <option value="300">5 min (300 sec)</option>
+                  </select>
+                </div>
+                <div style="margin-bottom: 0.5rem;">
+                  <textarea id="lessonTextInput" class="form-control font-mono" style="min-height: 120px;" required placeholder="Type or paste passage..." oninput="updateActivityEditorStats()"></textarea>
+                </div>
+                <div class="text-xs text-muted" style="margin-bottom: 0.75rem;" id="editorStatsBar">0 characters • 0 words</div>
+                <div class="flex-gap">
+                  <button type="submit" class="btn btn-primary">Save Activity</button>
+                  <button type="button" class="btn btn-secondary" onclick="resetLessonForm()">Clear</button>
+                </div>
+              </form>
+            </div>
+            <div>
+              <h3 style="margin-bottom: 0.75rem;">Saved Activities (<span id="lessonsCount">0</span>)</h3>
+              <div id="teacherLessonsList" style="display: flex; flex-direction: column; gap: 0.65rem;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="panelStudents" class="teacher-panel">
+          <div class="flex-between" style="margin-bottom: 1rem;">
+            <div class="flex-gap" style="flex: 1; min-width: 240px;">
+              <input type="text" id="rosterSearchInput" class="form-control" style="max-width: 260px;" placeholder="Search name or Admin No..." oninput="renderTeacherStudents()">
+              <select id="rosterClassFilter" class="form-control" style="max-width: 170px;" onchange="renderTeacherStudents()"><option value="ALL">All Classes</option></select>
+            </div>
+            <button class="btn btn-primary" onclick="openAddLearnerModal()">+ Add Learner</button>
+          </div>
+          <h3 style="margin-bottom: 0.65rem;">Class Roster (<span id="studentsCount">0</span>)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Admin No.</th><th>Learner</th><th>Class (Move)</th><th>4-Digit PIN</th><th>Tests</th><th>Best WPM</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="teacherStudentsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="panelLiveSession" class="teacher-panel">
+          <div class="grid-2" style="align-items: start;">
+            <div style="background: var(--bg-subtle); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-light);">
+              <h3 style="margin-bottom: 0.4rem;">Launch Forced Class Activity</h3>
+              <p class="text-sm text-muted" style="margin-bottom: 1rem;">All connected learner computers start and end at the exact same moment.</p>
+              <div style="margin-bottom: 0.75rem;"><label class="form-label" for="forcedActivitySelect">Activity</label><select id="forcedActivitySelect" class="form-control"></select></div>
+              <div class="grid-2" style="gap: 0.75rem; margin-bottom: 1rem;">
+                <div><label class="form-label" for="forcedDurationSelect">Duration</label><select id="forcedDurationSelect" class="form-control"><option value="60">1 minute</option><option value="180">3 minutes</option><option value="300">5 minutes</option></select></div>
+                <div><label class="form-label" for="forcedClassSelect">Target Class</label><select id="forcedClassSelect" class="form-control"></select></div>
+              </div>
+              <div class="flex-gap">
+                <button type="button" class="btn btn-primary" onclick="startForcedSession()">▶ Start Forced Session</button>
+                <button type="button" class="btn btn-danger" onclick="stopForcedSession()">■ End Session Now</button>
+              </div>
+            </div>
+            <div style="background: var(--bg-subtle); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-light);">
+              <h3 style="margin-bottom: 0.5rem;">Current Session Status</h3>
+              <div id="teacherSessionStatusBox" class="text-sm text-muted">No forced session is currently running.</div>
+              <div style="margin-top: 1rem; padding-top: 0.85rem; border-top: 1px solid var(--border-light);">
+                <div class="stat-label" style="margin-bottom: 0.25rem;">LAN Connection</div>
+                <div class="text-sm" id="teacherLanModeText">Checking server connection...</div>
+              </div>
+            </div>
+          </div>
+        
+          <div style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border-light);">
+            <div class="flex-between">
+              <h3>🖥️ Live Classroom Dashboard</h3>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="refreshLiveDashboard()">↻ Refresh</button>
+            </div>
+            <div id="liveClassroomGrid" class="monitoring-grid">
+              <div class="text-xs text-muted">No learners currently connected.</div>
+            </div>
+          </div>
+</div>
+
+        
+        
+        <div id="panelAnalytics" class="teacher-panel">
+          <div class="grid-2" style="align-items: start; margin-bottom: 1.25rem;">
+            <div style="background: var(--bg-subtle); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-light);">
+              <h3 style="margin-bottom: 0.45rem;">🎯 Grade-Level Skill Benchmarks</h3>
+              <p class="text-xs text-muted" style="margin-bottom: 0.75rem;">Set target WPM and accuracy to classify class readiness automatically.</p>
+              <div class="flex-gap">
+                <div>
+                  <label class="form-label" for="benchWpmInput">Target WPM</label>
+                  <input type="number" id="benchWpmInput" class="form-control font-mono" style="width: 100px;" min="5" max="150" value="25">
+                </div>
+                <div>
+                  <label class="form-label" for="benchAccInput">Target Acc %</label>
+                  <input type="number" id="benchAccInput" class="form-control font-mono" style="width: 100px;" min="50" max="100" value="92">
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" style="margin-top: 1.15rem;" onclick="saveBenchmarks()">Save Targets</button>
+              </div>
+              <div id="benchmarkSummaryBar" class="flex-gap" style="margin-top: 0.85rem;"></div>
+            </div>
+
+            <div style="background: var(--bg-subtle); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-light);">
+              <h3 style="margin-bottom: 0.45rem;">🚩 Needs Attention (At-Risk Flags)</h3>
+              <p class="text-xs text-muted" style="margin-bottom: 0.65rem;">Automatically highlights learners with avg accuracy &lt; 85%, stalled progress, or 14+ days inactive.</p>
+              <div id="needsAttentionList" style="display:flex; flex-direction:column; gap:0.45rem; max-height: 185px; overflow-y:auto;"></div>
+            </div>
+          </div>
+
+          <div class="chart-box">
+            <div class="flex-between" style="margin-bottom: 0.65rem;">
+              <div>
+                <h3>📈 Learner Growth Chart (Offline SVG)</h3>
+                <p class="text-xs text-muted">Select a learner to plot WPM (blue) and Accuracy % (green) across their completed sessions.</p>
+              </div>
+              <select id="analyticsLearnerSelect" class="form-control" style="max-width: 260px;" onchange="renderGrowthChart()"></select>
+            </div>
+            <div id="growthChartContainer" style="min-height: 190px;"></div>
+          </div>
+
+          <div class="heatmap-card">
+            <div class="flex-between" style="margin-bottom: 0.65rem;">
+              <div>
+                <h3>🔥 Per-Key Error Heatmap &amp; Targeted Drills</h3>
+                <p class="text-xs text-muted" id="heatmapSummaryText">Select a learner above to inspect missed keys and generate a 1-minute drill.</p>
+              </div>
+              <div class="flex-gap">
+                <button type="button" class="btn btn-primary btn-sm" onclick="practiceWeakKeysDrill()">🎯 Practice Weak Keys</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="openReportCardModal()">📄 Report Card / PDF</button>
+              </div>
+            </div>
+            <div class="heatmap-legend" style="margin-bottom: 0.65rem;">
+              <span><i class="heatmap-swatch" style="background:#dcfce7;border:1px solid #86efac;"></i>0 errors</span>
+              <span><i class="heatmap-swatch" style="background:#fef08a;border:1px solid #facc15;"></i>1–2 errors</span>
+              <span><i class="heatmap-swatch" style="background:#fed7aa;border:1px solid #fb923c;"></i>3–5 errors</span>
+              <span><i class="heatmap-swatch" style="background:#fecaca;border:1px solid #f87171;"></i>6+ errors</span>
+            </div>
+            <div id="heatmapContainer"></div>
+          </div>
+
+        </div>
+
+        <div id="panelHistory" class="teacher-panel">
+          <div class="flex-between" style="margin-bottom: 1rem;">
+            <div>
+              <h3>📜 Full Class Performance History</h3>
+              <p class="text-xs text-muted">All completed tasks stored on the teacher's computer. Automatically retained for <strong>12 months</strong> unless cleared manually.</p>
+            </div>
+            <div class="flex-gap">
+              <button type="button" class="btn btn-success btn-sm" onclick="exportClassHistoryJSON()">⬇ Export History</button>
+              <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+                ⬆ Import History
+                <input type="file" accept=".json,application/json" style="display:none;" onchange="importClassHistoryJSON(event)">
+              </label>
+              <button type="button" class="btn btn-danger btn-sm" onclick="openClearHistoryModal()">🗑 Clear History</button>
+            </div>
+          </div>
+          <div class="flex-gap" style="margin-bottom: 0.75rem;">
+            <input type="text" id="historySearchInput" class="form-control" style="max-width: 280px;" placeholder="Search learner, Admin No., activity..." oninput="renderClassHistory()">
+            <select id="historyClassFilter" class="form-control" style="max-width: 170px;" onchange="renderClassHistory()">
+              <option value="ALL">All Classes</option>
+            </select>
+            <span class="badge badge-blue" id="historyCountBadge">0 records</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Learner</th>
+                  <th>Admin No.</th>
+                  <th>Class</th>
+                  <th>Activity</th>
+                  <th>Duration</th>
+                  <th>WPM</th>
+                  <th>Accuracy</th>
+                  <th>Errors</th>
+                </tr>
+              </thead>
+              <tbody id="classHistoryTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="panelData" class="teacher-panel">
+          <div class="grid-2" style="align-items: start;">
+            <div style="background: var(--bg-subtle); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-light);">
+              <h3 style="margin-bottom: 0.5rem;">Reports & Exports</h3>
+              <div class="flex-gap" style="margin-bottom: 0.75rem;">
+                <button class="btn btn-success" onclick="exportResultsCSV()">⬇ Export Results CSV</button>
+                <button class="btn btn-secondary" onclick="exportRosterCSV()">⬇ Export Roster CSV</button>
+                <button class="btn btn-secondary" onclick="exportBackupJSON()">⬇ Backup JSON</button>
+              </div>
+              <p class="text-xs text-muted">Tip: To add or update learner avatars, simply drop small PNG/JPG/SVG/WebP images into the <code>avatars/</code> folder next to <code>lan_server.py</code>.</p>
+            </div>
+            <div style="background: var(--bg-subtle); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-light);">
+              <h3 style="margin-bottom: 0.5rem;">Teacher Portal PIN</h3>
+              <form class="flex-gap" onsubmit="changeTeacherPin(event)">
+                <input type="password" id="newTeacherPinInput" class="form-control font-mono" style="max-width: 180px;" minlength="4" maxlength="8" required placeholder="New PIN">
+                <button type="submit" class="btn btn-primary">Update PIN</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      
+        <div style="margin-top: 1.25rem; padding: 1rem; background: var(--bg-subtle); border-radius: var(--radius-md); border: 1px solid var(--border-light);">
+          <h3 style="margin-bottom: 0.35rem;">🎨 Background Wallpaper & Themes</h3>
+          <p class="text-xs text-muted" style="margin-bottom: 0.65rem;">Drop PNG/JPG/WebP images into the <code>wallpapers/</code> folder, or upload one from your computer. Separate themes apply automatically to Learner and Admin views.</p>
+          <div class="flex-gap" style="margin-bottom: 0.65rem;">
+            <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+              ⬆ Upload Wallpaper
+              <input type="file" accept="image/*" style="display:none;" onchange="handleWallpaperUpload(event)">
+            </label>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="setWallpaper('')">Clear Wallpaper</button>
+          </div>
+          <div id="wallpaperGrid" class="wallpaper-grid"></div>
+        </div>
+</div>
+    </section>
+  </main>
+
+  <!-- Avatar Picker Modal -->
+  <div class="modal-backdrop" id="avatarModal">
+    <div class="modal" style="max-width: 520px;">
+      <div class="modal-header">
+        <h3>Choose Your Avatar</h3>
+        <p class="text-sm text-muted">Pick an image from the school's avatar pack, or use your initials.</p>
+      </div>
+      <div id="avatarGrid" class="avatar-grid"></div>
+      <div class="flex-gap" style="justify-content: flex-end; margin-top: 1.25rem;">
+        <button class="btn btn-secondary" onclick="selectLearnerAvatar('')">Use Initials (Default)</button>
+        <button class="btn btn-primary" onclick="closeAvatarModal()">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Learner Modal -->
+  <div class="modal-backdrop" id="learnerModal">
+    <div class="modal" style="max-width: 460px;">
+      <div class="modal-header"><h3 id="learnerModalTitle">Add Learner</h3></div>
+      <form onsubmit="saveLearnerForm(event)">
+        <input type="hidden" id="editLearnerId">
+        <div style="margin-bottom: 0.75rem;"><label class="form-label" for="modalLearnerName">Full Name</label><input type="text" id="modalLearnerName" class="form-control" required></div>
+        <div class="grid-2" style="gap: 0.75rem; margin-bottom: 0.75rem;">
+          <div><label class="form-label" for="modalLearnerAdminNo">Admin No.</label><input type="text" id="modalLearnerAdminNo" class="form-control font-mono" required></div>
+          <div><label class="form-label" for="modalLearnerClass">Class</label><select id="modalLearnerClass" class="form-control" required></select></div>
+        </div>
+        <div style="margin-bottom: 1.15rem;">
+          <label class="form-label" for="modalLearnerPin">4-Digit PIN</label>
+          <div class="flex-gap" style="flex-wrap: nowrap;">
+            <input type="text" id="modalLearnerPin" class="form-control font-mono" maxlength="4" pattern="\d{4}" required style="letter-spacing: 0.2em; text-align: center;">
+            <button type="button" class="btn btn-secondary" onclick="document.getElementById('modalLearnerPin').value = generateRandomPin();">🎲 Random</button>
+          </div>
+        </div>
+        <div class="flex-gap" style="justify-content: flex-end;">
+          <button type="button" class="btn btn-secondary" onclick="closeLearnerModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Learner</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Completion Modal -->
+  <div class="modal-backdrop" id="completionModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div style="font-size: 2.5rem; margin-bottom: 0.3rem;">🎉</div>
+        <h2>Activity Complete!</h2>
+      </div>
+      <div class="result-grid">
+        <div class="result-item"><div class="stat-label">Final WPM</div><div class="val" style="color: var(--primary);" id="resFinalWpm">0</div></div>
+        <div class="result-item"><div class="stat-label">Accuracy</div><div class="val" style="color: var(--success);" id="resAccuracy">0%</div></div>
+        <div class="result-item"><div class="stat-label">Raw WPM</div><div class="val" id="resRawWpm">0</div></div>
+        <div class="result-item"><div class="stat-label">Chars / Errors</div><div class="val" style="font-size: 1.2rem; margin-top: 0.3rem;"><span id="resChars">0</span> / <span id="resErrors" style="color: var(--danger);">0</span></div></div>
+      </div>
+      <div class="flex-gap" style="justify-content: center;">
+        <button class="btn btn-primary" onclick="closeCompletionModal(); restartActivity();">↻ Try Again</button>
+        <button class="btn btn-success" onclick="closeCompletionModal(); switchView('leaderboardView');">🏆 Leaderboard</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Teacher PIN Modal -->
+  <div class="modal-backdrop" id="pinModal">
+    <div class="modal" style="max-width: 380px;">
+      <div class="modal-header">
+        <h3>Teacher Portal Access</h3>
+        <p class="text-sm text-muted">Enter your admin password.</p>
+      </div>
+      <form onsubmit="verifyTeacherPin(event)">
+        <div style="margin-bottom: 1rem;">
+          <input type="password" id="teacherPinInput" class="form-control font-mono" style="text-align: center; font-size: 1.25rem; letter-spacing: 0.25em;" placeholder="••••" maxlength="8" required>
+        </div>
+        <div id="pinErrorMsg" class="text-xs" style="color: var(--danger); text-align: center; margin-bottom: 0.75rem; display: none;">Incorrect PIN.</div>
+        <div class="flex-gap" style="justify-content: center;">
+          <button type="submit" class="btn btn-primary" style="flex: 1;">Unlock</button>
+          <button type="button" class="btn btn-secondary" onclick="closePinModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toastMsg">Saved!</div>
+  <script src="js/app.js"></script>
+
+  <!-- First-Time Admin Setup Modal -->
+  <div class="modal-backdrop" id="adminSetupModal">
+    <div class="modal" style="max-width: 420px;">
+      <div class="modal-header">
+        <div style="font-size: 2rem; margin-bottom: 0.25rem;">🛡️</div>
+        <h3>First-Time Admin Setup</h3>
+        <p class="text-sm text-muted">Create your administrator password to protect the Teacher Portal.</p>
+      </div>
+      <form onsubmit="completeAdminSetup(event)">
+        <div style="margin-bottom: 0.75rem;">
+          <label class="form-label" for="setupAdminPass">New Admin Password</label>
+          <input type="password" id="setupAdminPass" class="form-control font-mono" minlength="4" required placeholder="At least 4 characters">
+        </div>
+        <div style="margin-bottom: 1rem;">
+          <label class="form-label" for="setupAdminPassConfirm">Confirm Password</label>
+          <input type="password" id="setupAdminPassConfirm" class="form-control font-mono" minlength="4" required placeholder="Re-enter password">
+        </div>
+        <div id="setupAdminError" class="text-xs" style="color: var(--danger); margin-bottom: 0.75rem; display: none;">Passwords do not match.</div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Save Password &amp; Enter Portal</button>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- Clear History Confirmation Modal -->
+  <div class="modal-backdrop" id="clearHistoryModal">
+    <div class="modal" style="max-width: 420px;">
+      <div class="modal-header">
+        <div style="font-size: 2rem; margin-bottom: 0.25rem;">⚠️</div>
+        <h3>Clear All Class History?</h3>
+        <p class="text-sm text-muted">This permanently removes all completed task records on the teacher's computer. Type <strong>CLEAR HISTORY</strong> to confirm.</p>
+      </div>
+      <form onsubmit="confirmClearHistory(event)">
+        <div style="margin-bottom: 0.75rem;">
+          <input type="text" id="clearHistoryConfirmInput" class="form-control font-mono" placeholder="CLEAR HISTORY" required style="text-align:center;">
+        </div>
+        <div id="clearHistoryError" class="text-xs" style="color: var(--danger); margin-bottom: 0.75rem; display: none; text-align:center;">Please type exactly: CLEAR HISTORY</div>
+        <div class="flex-gap" style="justify-content: flex-end;">
+          <button type="button" class="btn btn-secondary" onclick="closeClearHistoryModal()">Cancel</button>
+          <button type="submit" class="btn btn-danger">Permanently Clear</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- Printable Learner Report Card Modal (Compact PDF) -->
+  <div class="modal-backdrop" id="reportCardModal">
+    <div class="modal" style="max-width: 680px;">
+      <div class="report-card-sheet" id="reportCardSheet">
+        <div class="flex-between" style="border-bottom: 2px solid var(--primary); padding-bottom: 0.6rem; margin-bottom: 0.75rem;">
+          <div>
+            <h3 style="margin:0;">TypeCraft LAN — Learner Typing Report</h3>
+            <div class="text-xs text-muted" id="rcMetaLine">Learner • Class • Admin No.</div>
+          </div>
+          <span class="badge badge-blue" id="rcBenchmarkBadge">On Track</span>
+        </div>
+        <div class="report-kpi-grid">
+          <div class="report-kpi"><div class="stat-label">Sessions</div><div class="font-mono" style="font-size:1.25rem;font-weight:800;" id="rcSessions">0</div></div>
+          <div class="report-kpi"><div class="stat-label">Avg WPM</div><div class="font-mono" style="font-size:1.25rem;font-weight:800;color:var(--primary);" id="rcAvgWpm">0</div></div>
+          <div class="report-kpi"><div class="stat-label">Best WPM</div><div class="font-mono" style="font-size:1.25rem;font-weight:800;" id="rcBestWpm">0</div></div>
+          <div class="report-kpi"><div class="stat-label">Avg Acc</div><div class="font-mono" style="font-size:1.25rem;font-weight:800;color:var(--success);" id="rcAvgAcc">0%</div></div>
+        </div>
+        <div class="text-xs" style="margin-bottom:0.65rem;"><strong>Weak Keys:</strong> <span id="rcWeakKeys" class="font-mono">—</span></div>
+        <div style="margin-bottom:0.5rem;">
+          <label class="form-label" for="rcTeacherComment">Teacher Comment</label>
+          <textarea id="rcTeacherComment" class="form-control" style="min-height:64px;" placeholder="Add brief feedback for term reporting..."></textarea>
+        </div>
+      </div>
+      <div class="flex-gap no-print" style="justify-content: flex-end; margin-top: 1rem;">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeReportCardModal()">Close</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()">🖨️ Print</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="downloadCompactReportPDF()">⬇ Compact PDF</button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

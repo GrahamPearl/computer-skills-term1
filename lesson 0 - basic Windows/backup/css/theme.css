@@ -1,0 +1,108 @@
+:root {
+  --bg-window: rgba(243, 243, 243, 0.92);
+  --bg-surface: rgba(255, 255, 255, 0.88);
+  --bg-taskbar: rgba(243, 243, 243, 0.82);
+  --text-primary: #1a1a1a;
+  --text-secondary: #5c5c5c;
+  --border-color: rgba(0, 0, 0, 0.14);
+  --accent: #0067c0;
+  --accent-hover: #005ba6;
+  --danger: #c42b1c;
+  --ok: #0f7b0f;
+  --wallpaper: linear-gradient(135deg, #1b4d89 0%, #3a86ff 45%, #8ecae6 100%);
+  --radius-window: 10px;
+  --radius-control: 6px;
+  --shadow-window: 0 18px 42px rgba(0, 0, 0, 0.28);
+}
+
+body.dark-mode {
+  --bg-window: rgba(32, 32, 32, 0.92);
+  --bg-surface: rgba(45, 45, 45, 0.9);
+  --bg-taskbar: rgba(28, 28, 28, 0.85);
+  --text-primary: #f3f3f3;
+  --text-secondary: #b5b5b5;
+  --border-color: rgba(255, 255, 255, 0.14);
+  --accent: #4cc2ff;
+  --accent-hover: #36b5f5;
+  --danger: #ff6b6b;
+  --ok: #54d67c;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  user-select: none;
+}
+
+input,
+textarea,
+select,
+[contenteditable="true"] {
+  user-select: text;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--text-primary);
+  background: var(--wallpaper);
+  transition: background 0.35s ease, color 0.2s ease;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.mica {
+  background: var(--bg-window);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-window);
+}
+
+.btn {
+  padding: 6px 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.btn:hover {
+  filter: brightness(0.96);
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.btn-danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+
+.muted {
+  color: var(--text-secondary);
+}
+
+.scroll-thin::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.scroll-thin::-webkit-scrollbar-thumb {
+  background: rgba(128, 128, 128, 0.45);
+  border-radius: 4px;
+}
