@@ -1,0 +1,9 @@
+data/roster.json
+data/*.tmp
+submissions/
+_backup*/
+__pycache__/
+*.csv
+win11_sim_report.json
+*.zip
+*.tar.gz
