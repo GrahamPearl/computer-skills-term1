@@ -5,22 +5,29 @@
   "submissionEndpoint": "/api/submissions",
   "students": [
     {
-      "adminNo": "ADM1001",
-      "name": "Learner 01",
-      "pinOrPassword": "1001",
-      "assignedPc": "LAB-PC-01"
+      "adminNo": "01001",
+      "assignedPc": "LAB-PC-01",
+      "fullName": "Learner 01",
+      "className": "",
+      "password": "Password1!",
+      "mustResetPassword": false,
+      "passwordUpdatedAt": "2027-01-01T08:06:27.862634+00:00"
     },
     {
-      "adminNo": "ADM1002",
-      "name": "Learner 02",
-      "pinOrPassword": "1002",
-      "assignedPc": "LAB-PC-02"
+      "adminNo": "01002",
+      "assignedPc": "LAB-PC-02",
+      "fullName": "Learner 02",
+      "className": "",
+      "password": "password",
+      "mustResetPassword": true
     },
     {
-      "adminNo": "ADM1003",
-      "name": "Learner 03",
-      "pinOrPassword": "1003",
-      "assignedPc": "LAB-PC-03"
+      "adminNo": "01003",
+      "assignedPc": "LAB-PC-03",
+      "fullName": "Learner 03",
+      "className": "",
+      "password": "password",
+      "mustResetPassword": true
     }
   ],
   "teacher": {

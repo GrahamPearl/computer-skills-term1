@@ -46,7 +46,7 @@
     },
     {
       "id": "visit_moodle_hhs",
-      "title": "Open simulated browser and visit moodle.hhs.co.za",
+      "title": "Open the browser and visit http://moodle.hhs.co.za",
       "rule": {
         "type": "browserVisited",
         "urlContains": "moodle.hhs.co.za"
@@ -88,6 +88,84 @@
       "title": "In CMD, practice basic commands (dir, cd, echo, cls or type)",
       "rule": {
         "type": "cmdBasicOps"
+      }
+    },
+    {
+      "id": "save_s",
+      "title": "Save or copy Resume.docx to S:\\Team_Projects",
+      "rule": {
+        "type": "fileExists",
+        "drive": "S:",
+        "filename": "Resume.docx"
+      }
+    },
+    {
+      "id": "print_printer",
+      "title": "Print a Word document to a lab printer",
+      "rule": {
+        "type": "counterMin",
+        "field": "printedPhysicalCount",
+        "min": 1
+      }
+    },
+    {
+      "id": "rename_file",
+      "title": "Rename Notes.txt to My_Notes.txt",
+      "rule": {
+        "type": "fileExists",
+        "drive": "C:",
+        "filename": "My_Notes.txt"
+      }
+    },
+    {
+      "id": "zip_file",
+      "title": "Compress Resume.docx to a ZIP file",
+      "rule": {
+        "type": "fileExists",
+        "drive": "C:",
+        "filename": "Resume.zip"
+      }
+    },
+    {
+      "id": "eject_usb",
+      "title": "Safely eject the USB drive (F:)",
+      "rule": {
+        "type": "counterMin",
+        "field": "usbEjectCount",
+        "min": 1
+      }
+    },
+    {
+      "id": "lock_pc",
+      "title": "Lock the PC (Ctrl+Alt+Del, then Lock)",
+      "rule": {
+        "type": "counterMin",
+        "field": "lockCount",
+        "min": 1
+      }
+    },
+    {
+      "id": "moodle_login",
+      "title": "Log in to Moodle (practice page)",
+      "rule": {
+        "type": "telemetry",
+        "field": "moodleUser"
+      }
+    },
+    {
+      "id": "moodle_download",
+      "title": "Download the worksheet from Moodle",
+      "rule": {
+        "type": "telemetry",
+        "field": "moodleDownloaded"
+      }
+    },
+    {
+      "id": "moodle_submit",
+      "title": "Submit a PDF assignment on Moodle",
+      "rule": {
+        "type": "telemetry",
+        "field": "moodleSubmitted"
       }
     }
   ],

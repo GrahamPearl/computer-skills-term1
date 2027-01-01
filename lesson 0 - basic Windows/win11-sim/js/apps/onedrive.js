@@ -62,7 +62,7 @@ export function renderOneDrive(win, body) {
             <div class="muted" style="font-size:11px;">${item.size || '12 KB'}</div>
             <div style="display:flex;gap:4px;">
               <button class="btn" data-open="${name}">Open</button>
-              <button class="btn" data-dl="${name}">To C:\Docs</button>
+              <button class="btn" data-dl="${name}">To C:\\Docs</button>
             </div>
           </div>
         `).join('')}

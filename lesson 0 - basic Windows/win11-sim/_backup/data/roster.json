@@ -1,0 +1,30 @@
+{
+  "version": "1.0",
+  "requireAdminLogin": true,
+  "allowUnlistedAdminNo": false,
+  "submissionEndpoint": "/api/submissions",
+  "students": [
+    {
+      "adminNo": "ADM1001",
+      "name": "Learner 01",
+      "pinOrPassword": "1001",
+      "assignedPc": "LAB-PC-01"
+    },
+    {
+      "adminNo": "ADM1002",
+      "name": "Learner 02",
+      "pinOrPassword": "1002",
+      "assignedPc": "LAB-PC-02"
+    },
+    {
+      "adminNo": "ADM1003",
+      "name": "Learner 03",
+      "pinOrPassword": "1003",
+      "assignedPc": "LAB-PC-03"
+    }
+  ],
+  "teacher": {
+    "username": "teacher",
+    "password": "ChangeMe!2026"
+  }
+}

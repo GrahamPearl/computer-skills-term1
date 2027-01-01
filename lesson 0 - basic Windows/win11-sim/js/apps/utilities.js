@@ -8,14 +8,15 @@ import {
   signInOneDrive,
   signOutOneDrive,
   updatePassword,
-  applyScenarioOverrides
+  applyScenarioOverrides,
+  toggleUsb
 } from '../state.js';
 
-import { getNode, writeFile } from '../vfs.js';
+import { getNode, writeFile, listSaveTargets } from '../vfs.js';
 import { openSecurityScreen } from '../security-overlay.js';
 import { renderExplorer } from './explorer.js';
 import { renderWord } from './word.js';
-import { renderOneDrive } from './onedrive.js';
+import { renderOneDrive, quickSaveToOneDrive } from './onedrive.js';
 import { renderTaskManager } from './taskmgr.js';
 
 const WALLPAPERS = [
@@ -80,11 +81,41 @@ function triggerDownload(filename, content, mime = 'text/plain;charset=utf-8') {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+const KEEP_CONTENT = ['cmd', 'notepad', 'excel', 'sticky', 'snip', 'calc'];
+
 function refreshAllWindows() {
   windows.forEach((w) => {
     const body = document.getElementById(`body-${w.id}`);
-    if (body) renderAppBody(w, body);
+    const typing = body?.contains(document.activeElement) && document.activeElement.matches('input,textarea,select');
+    if (body && !typing && !KEEP_CONTENT.includes(w.appType)) renderAppBody(w, body);
   });
+}
+
+function identity() {
+  const u = getState().studentSession || {};
+  return { adminNo: u.adminNo, studentName: u.fullName, workstation: u.workstation, assignedPc: u.assignedPc };
+}
+
+let lastSent = '';
+let sendTimer;
+function submitProgress() {
+  clearTimeout(sendTimer);
+  sendTimer = setTimeout(() => {
+    const s = getState();
+    const missions = evaluateMissions();
+    const key = JSON.stringify(missions);
+    if (!missions.some((m) => m.done) || key === lastSent) return;
+    fetch('/api/submissions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        ...identity(),
+        exportedAt: new Date().toISOString(),
+        missions,
+        metrics: { printedPdfCount: s.printedPdfCount || 0, tasksKilled: s.tasksKilled || 0, passwordChanged: Boolean(s.onedrive.passwordChanged) }
+      })
+    }).then((r) => { if (r.ok) lastSent = key; }).catch(() => {});
+  }, 1000);
 }
 
 export const registerRefreshHook = {
@@ -129,7 +160,7 @@ export function evaluateMissions(tasksConfig = currentTasksConfig) {
       const queries = tel.searchQueries || [];
       const clicks = tel.clickedLinks || [];
       done =
-        urls.some((u) => u.includes('www.google.com')) &&
+        urls.some((u) => u.includes('google.com')) &&
         queries.some((q) => q.includes('ms teams') || q.includes('teams')) &&
         clicks.includes('https://www.microsoft.com/en-us/microsoft-teams/log-in');
     } else if (rule.type === 'chromeGuardrail') {
@@ -142,6 +173,8 @@ export function evaluateMissions(tasksConfig = currentTasksConfig) {
     } else if (rule.type === 'cmdBasicOps') {
       const used = (s.cmdTelemetry?.commandsUsed || []).map((c) => c.toLowerCase());
       done = ['dir', 'cd', 'echo'].every((c) => used.includes(c)) && (used.includes('cls') || used.includes('type'));
+    } else if (rule.type === 'telemetry') {
+      done = Boolean(s.browserTelemetry?.[rule.field]);
     } else if (rule.type === 'flag') {
       done = Boolean(s.onedrive?.[rule.field] ?? s[rule.field]);
     }
@@ -227,7 +260,7 @@ export function renderMissions(tasksConfig = currentTasksConfig) {
       },
       missions: results
     };
-    triggerDownload('win11_sim_report.json', JSON.stringify(report, null, 2), 'application/json');
+    triggerDownload('win11_sim_report.json', JSON.stringify({ ...identity(), ...report }, null, 2), 'application/json');
     toast('Exported JSON grading report.');
   };
 
@@ -308,6 +341,8 @@ function renderDesktop() {
     ['cmd', 'CMD / Run', '⬛', {}],
     ['chrome', 'Chrome', '🟢', {}],
     ['taskmgr', 'Task Manager', '📊', {}],
+    ['notepad', 'Notepad', '📝', {}],
+    ['calc', 'Calculator', '🧮', {}],
     ['settings', 'Settings', '⚙️', {}]
   ];
 
@@ -401,10 +436,7 @@ function renderTaskbar() {
   });
   tb.querySelector('#tb-cad').onclick = () => openSecurityScreen(currentTasksConfig);
   tb.querySelector('#tb-usb').onclick = () => {
-    const s = getState();
-    s.vfs['F:'].mounted = !s.vfs['F:'].mounted;
-    saveState();
-    toast(s.vfs['F:'].mounted ? 'USB Drive (F:) connected.' : 'USB Drive (F:) safely ejected.');
+    toast(toggleUsb() ? 'USB Drive (F:) connected.' : 'USB Drive (F:) safely ejected.');
   };
   tb.querySelector('#tb-wifi').onclick = () => openApp('settings', { tab: 'network' });
   tb.querySelector('#tb-queue').onclick = () => openApp('printqueue');
@@ -429,6 +461,7 @@ function renderAppBody(win, body) {
 }
 
 export function openApp(appType, opts = {}) {
+  if (appType === 'pdf') { appType = 'word'; opts = { ...opts, readOnly: true }; }
   const meta = APP_META[appType] || APP_META.notepad;
   const id = `win_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
   const offset = (windows.length % 7) * 22;
@@ -588,20 +621,56 @@ function renderCmd(win, body) {
   };
 }
 
+function saveAs(win, fallback, app, content, choose) {
+  let path = win.opts.filePath;
+  let name = win.opts.fileName;
+  if (choose || !path || !name) {
+    const targets = listSaveTargets();
+    const pick = prompt(`Save where? Type a number:\n${targets.map((t, i) => `${i + 1}. ${t.label}${t.disabled ? ' [Unavailable]' : ''}`).join('\n')}`, '1');
+    if (!pick) return;
+    const target = targets[Number(pick) - 1];
+    if (!target || target.disabled) return toast('Invalid or unavailable destination.');
+    name = prompt('File name:', name || fallback);
+    if (!name) return;
+    if (target.id === 'onedrive') return quickSaveToOneDrive(name, { type: 'file', app, content, size: '4 KB' });
+    path = target.path;
+  }
+  const res = writeFile(path, name, { app, content });
+  if (!res.ok) return toast(res.error);
+  Object.assign(win.opts, { filePath: path, fileName: name, content });
+  toast(`Saved "${name}" to ${path.join('\\')}`);
+}
+
+const saveBar = '<div style="display:flex;gap:6px;padding:6px;"><button type="button" class="btn" data-save>Save</button><button type="button" class="btn" data-saveas>Save As...</button></div>';
+
+function wireSave(win, body, fallback, app, getContent) {
+  body.querySelector('[data-save]').onclick = () => saveAs(win, fallback, app, getContent());
+  body.querySelector('[data-saveas]').onclick = () => saveAs(win, fallback, app, getContent(), true);
+  body.onkeydown = (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+      e.preventDefault();
+      saveAs(win, fallback, app, getContent());
+    }
+  };
+}
+
 function renderExcel(win, body) {
   let rows;
-  try { rows = JSON.parse(win.opts.content); } catch { rows = [['A', 'B', 'C'], ['10', '20', '30']]; }
-  body.innerHTML = `
-    <div style="overflow:auto;padding:10px;font-size:12px;">
-      <table style="width:100%;border-collapse:collapse;">
-        ${rows.map((r) => `<tr>${r.map((c) => `<td style="border:1px solid var(--border-color);padding:4px;"><input value="${escapeHtml(c)}" style="width:100%;border:0;background:transparent;" /></td>`).join('')}</tr>`).join('')}
-      </table>
-    </div>
-  `;
+  try { rows = JSON.parse(win.opts.content); } catch { rows = [['', '', ''], ['', '', ''], ['', '', '']]; }
+  body.innerHTML = `${saveBar}
+    <div style="overflow:auto;padding:10px;font-size:12px;"><table style="width:100%;border-collapse:collapse;">
+      ${rows.map((r) => `<tr>${r.map((c) => `<td style="border:1px solid var(--border-color);padding:4px;"><input value="${escapeHtml(c)}" style="width:100%;border:0;background:transparent;" /></td>`).join('')}</tr>`).join('')}
+    </table></div>`;
+  wireSave(win, body, 'Book1.xlsx', 'excel', () => JSON.stringify(
+    [...body.querySelectorAll('tr')].map((tr) => [...tr.querySelectorAll('input')].map((i) => i.value))
+  ));
 }
 
 function renderNotepad(win, body) {
-  body.innerHTML = `<textarea style="flex:1;border:0;padding:12px;font-family:Consolas,monospace;font-size:12px;resize:none;outline:none;">${escapeHtml(win.opts.content || '')}</textarea>`;
+  body.innerHTML = `${saveBar}<textarea style="flex:1;border:0;padding:12px;font-family:Consolas,monospace;font-size:12px;resize:none;outline:none;">${escapeHtml(win.opts.content || '')}</textarea>`;
+  const area = body.querySelector('textarea');
+  area.oninput = () => { win.opts.content = area.value; };
+  wireSave(win, body, 'Untitled.txt', 'notepad', () => area.value);
 }
 
 function renderCalc(win, body) {
@@ -657,7 +726,7 @@ function renderSettings(win, body) {
         ` : `
           <div>OneDrive Account: <strong>${escapeHtml(s.onedrive.accountEmail)}</strong> (${s.onedrive.signedIn ? 'Signed in' : 'Signed out'})</div>
           <div style="display:flex;gap:8px;">
-            <button type="button" class="btn btn-primary" id="set-od-toggle">${s.onedrive.signedIn ? 'Sign out' : 'Sign in (Pass123!)'}</button>
+            <button type="button" class="btn btn-primary" id="set-od-toggle">${s.onedrive.signedIn ? 'Sign out' : 'Sign in'}</button>
           </div>
           <form id="set-pwd-form" style="display:flex;flex-direction:column;gap:8px;max-width:300px;">
             <input type="password" name="cur" placeholder="Current password" required style="padding:6px;border-radius:6px;border:1px solid var(--border-color);" />
@@ -676,20 +745,19 @@ function renderSettings(win, body) {
     };
   });
   body.querySelector('#set-nl')?.addEventListener('change', (e) => { s.settings.nightLight = e.target.checked; saveState(); });
-  body.querySelector('#set-br')?.addEventListener('input', (e) => { s.settings.brightness = Number(e.target.value); saveState(); });
+  body.querySelector('#set-br')?.addEventListener('input', (e) => { s.settings.brightness = Number(e.target.value); e.target.previousElementSibling.textContent = `Brightness (${e.target.value}%)`; saveState(); });
   body.querySelector('#set-dm')?.addEventListener('change', (e) => { s.settings.darkMode = e.target.checked; saveState(); });
   body.querySelectorAll('[data-wp]').forEach((d) => {
     d.onclick = () => { s.settings.wallpaper = Number(d.dataset.wp); saveState(); renderSettings(win, body); };
   });
   body.querySelector('#set-wifi')?.addEventListener('change', (e) => { s.settings.wifi = e.target.checked; saveState(); });
   body.querySelector('#set-usb-btn')?.addEventListener('click', () => {
-    s.vfs['F:'].mounted = !s.vfs['F:'].mounted;
-    saveState();
+    toggleUsb();
     renderSettings(win, body);
   });
   body.querySelector('#set-od-toggle')?.addEventListener('click', () => {
     if (s.onedrive.signedIn) signOutOneDrive();
-    else signInOneDrive(s.onedrive.accountEmail, 'Pass123!');
+    else openApp('onedrive');
     renderSettings(win, body);
   });
   body.querySelector('#set-pwd-form')?.addEventListener('submit', (e) => {
@@ -729,6 +797,10 @@ function renderPrintQueue(win, body) {
 
 export function renderShell(tasksConfig) {
   currentTasksConfig = tasksConfig;
+  document.addEventListener('click', (e) => {
+    const menu = document.getElementById('context-menu');
+    if (menu && !menu.contains(e.target)) menu.classList.add('hidden');
+  });
   renderDesktop();
   renderTaskbar();
   renderMissions(tasksConfig);
@@ -753,6 +825,7 @@ export function renderShell(tasksConfig) {
     updateTaskbarStatus();
     renderMissions(currentTasksConfig);
     refreshAllWindows();
+    submitProgress();
   });
 
   applyVisualSettings();

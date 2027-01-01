@@ -1,40 +1,35 @@
 import { mountWindows11LoginGate } from './auth.js';
-import { loadState, saveState, resetState, getState } from './state.js';
+import { loadState, saveState, resetState, getState, setStateUser } from './state.js';
 import { openSecurityScreen, closeSecurityScreen } from './security-overlay.js';
 import { openApp, renderShell, renderMissions } from './apps/utilities.js';
 
-async function loadJson(path) {
-  const res = await fetch(path);
-  return res.json();
-}
+const loadJson = async (path) => (await fetch(path)).json();
 
 async function boot() {
-  const [tasksConfig, printersConfig, vfsSeed] = await Promise.all([
-    loadJson('./data/tasks.json'),
-    loadJson('./data/printers.json'),
-    loadJson('./data/vfs-seed.json')
-  ]);
+  const [tasksConfig, printersConfig, vfsSeed] = await Promise.all(
+    ['tasks', 'printers', 'vfs-seed'].map((n) => loadJson(`./data/${n}.json`))
+  );
 
-  loadState(vfsSeed);
-  window.__SIM__ = { tasksConfig, printersConfig, openApp, resetState, getState };
+  mountWindows11LoginGate((session) => {
+    setStateUser(session.adminNo);
+    loadState(vfsSeed);
+    getState().studentSession = session;
+    window.__SIM__ = { tasksConfig, printersConfig, openApp, resetState, getState, session };
+    renderShell(tasksConfig, printersConfig);
+    renderMissions(tasksConfig);
+    saveState();
 
-  renderShell(tasksConfig, printersConfig);
-  renderMissions(tasksConfig);
-  saveState();
-
-  window.addEventListener('keydown', (e) => {
-    const isSecShortcut =
-      (e.ctrlKey && e.altKey && (e.key === 'Delete' || e.key === 'End')) ||
-      (e.altKey && e.shiftKey && e.key === 'Delete');
-    if (isSecShortcut) {
-      e.preventDefault();
-      openSecurityScreen(tasksConfig);
-    } else if (e.ctrlKey && e.shiftKey && e.key === 'Escape') {
-      e.preventDefault();
-      openApp('taskmgr', { tasksConfig });
-    } else if (e.key === 'Escape') {
-      closeSecurityScreen();
-    }
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey && e.altKey && (e.key === 'Delete' || e.key === 'End')) || (e.altKey && e.shiftKey && e.key === 'Delete')) {
+        e.preventDefault();
+        openSecurityScreen(tasksConfig);
+      } else if (e.ctrlKey && e.shiftKey && e.key === 'Escape') {
+        e.preventDefault();
+        openApp('taskmgr', { tasksConfig });
+      } else if (e.key === 'Escape') {
+        closeSecurityScreen();
+      }
+    });
   });
 }
 

@@ -1,0 +1,74 @@
+{
+  "generated_at": "2026-12-30T10:07:15.621172+00:00",
+  "os_name": "Windows",
+  "os_release": "11",
+  "python_version": "3.14.5",
+  "entries": [
+    {
+      "path": "C:\\Users\\pearlg\\Documents\\GitHub\\computer-skills-term1\\typing_tutor\\build",
+      "exists": true,
+      "readable": true,
+      "writable_access": true,
+      "executable": true,
+      "probe_writable": true,
+      "probe_detail": "write+unlink verified",
+      "platform": "windows",
+      "icacls": "C:\\Users\\pearlg\\Documents\\GitHub\\computer-skills-term1\\typing_tutor\\build ACER-2556\\CodexSandboxUsers:(I)(OI)(CI)(RX) | NT AUTHORITY\\SYSTEM:(I)(OI)(CI)(F) | BUILTIN\\Administrators:(I)(OI)(CI)(F)"
+    },
+    {
+      "path": "C:\\Users\\pearlg\\Documents\\GitHub\\computer-skills-term1\\typing_tutor\\build\\data",
+      "exists": true,
+      "readable": true,
+      "writable_access": true,
+      "executable": true,
+      "probe_writable": true,
+      "probe_detail": "write+unlink verified",
+      "platform": "windows",
+      "icacls": "C:\\Users\\pearlg\\Documents\\GitHub\\computer-skills-term1\\typing_tutor\\build\\data ACER-2556\\CodexSandboxUsers:(I)(OI)(CI)(RX) | NT AUTHORITY\\SYSTEM:(I)(OI)(CI)(F) | BUILTIN\\Administrators:(I)(OI)(CI)(F)"
+    },
+    {
+      "path": "C:\\Users\\pearlg\\Documents\\GitHub\\computer-skills-term1\\typing_tutor\\build\\wallpapers",
+      "exists": true,
+      "readable": true,
+      "writable_access": true,
+      "executable": true,
+      "probe_writable": true,
+      "probe_detail": "write+unlink verified",
+      "platform": "windows",
+      "icacls": "C:\\Users\\pearlg\\Documents\\GitHub\\computer-skills-term1\\typing_tutor\\build\\wallpapers ACER-2556\\CodexSandboxUsers:(I)(OI)(CI)(RX) | NT AUTHORITY\\SYSTEM:(I)(OI)(CI)(F) | BUILTIN\\Administrators:(I)(OI)(CI)(F)"
+    },
+    {
+      "path": "C:\\Users\\pearlg\\Documents\\GitHub\\computer-skills-term1\\typing_tutor\\build\\avatars",
+      "exists": true,
+      "readable": true,
+      "writable_access": true,
+      "executable": true,
+      "probe_writable": true,
+      "probe_detail": "write+unlink verified",
+      "platform": "windows",
+      "icacls": "C:\\Users\\pearlg\\Documents\\GitHub\\computer-skills-term1\\typing_tutor\\build\\avatars ACER-2556\\CodexSandboxUsers:(I)(OI)(CI)(RX) | NT AUTHORITY\\SYSTEM:(I)(OI)(CI)(F) | BUILTIN\\Administrators:(I)(OI)(CI)(F)"
+    },
+    {
+      "path": "C:\\Users\\pearlg\\Documents\\GitHub\\computer-skills-term1\\typing_tutor\\build\\packs",
+      "exists": true,
+      "readable": true,
+      "writable_access": true,
+      "executable": true,
+      "probe_writable": true,
+      "probe_detail": "write+unlink verified",
+      "platform": "windows",
+      "icacls": "C:\\Users\\pearlg\\Documents\\GitHub\\computer-skills-term1\\typing_tutor\\build\\packs ACER-2556\\CodexSandboxUsers:(I)(OI)(CI)(RX) | NT AUTHORITY\\SYSTEM:(I)(OI)(CI)(F) | BUILTIN\\Administrators:(I)(OI)(CI)(F)"
+    },
+    {
+      "path": "C:\\Users\\pearlg\\Documents\\GitHub\\computer-skills-term1\\typing_tutor\\build\\backups\\snapshots",
+      "exists": true,
+      "readable": true,
+      "writable_access": true,
+      "executable": true,
+      "probe_writable": true,
+      "probe_detail": "write+unlink verified",
+      "platform": "windows",
+      "icacls": "C:\\Users\\pearlg\\Documents\\GitHub\\computer-skills-term1\\typing_tutor\\build\\backups\\snapshots ACER-2556\\CodexSandboxUsers:(I)(OI)(CI)(RX) | NT AUTHORITY\\SYSTEM:(I)(OI)(CI)(F) | BUILTIN\\Administrators:(I)(OI)(CI)(F)"
+    }
+  ]
+}

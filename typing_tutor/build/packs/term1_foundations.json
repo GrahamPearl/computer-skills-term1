@@ -1,0 +1,23 @@
+{
+  "id": "term1_foundations",
+  "title": "Term 1 Foundations & Accuracy",
+  "grade_band": "Grades 8-9",
+  "activities": [
+    {
+      "id": "fr_home_1",
+      "title": "Home Row Rhythm",
+      "mode": "prose",
+      "min_wpm": 20,
+      "min_accuracy": 90,
+      "text": "asdf jkl; sad lad flask salad fall ask dad lads jazz falls."
+    },
+    {
+      "id": "sa_campus_1",
+      "title": "School & LAN Sentences",
+      "mode": "prose",
+      "min_wpm": 25,
+      "min_accuracy": 92,
+      "text": "Check the lab roster before the bell rings and save every draft clearly."
+    }
+  ]
+}

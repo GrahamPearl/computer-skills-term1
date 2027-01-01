@@ -1,0 +1,31 @@
+{
+  "id": "sa_code_syntax",
+  "title": "IT Code Syntax (Java, Pascal, SQL)",
+  "grade_band": "Grades 10-11",
+  "activities": [
+    {
+      "id": "java_scanner",
+      "title": "Java Scanner Input",
+      "mode": "code",
+      "min_wpm": 22,
+      "min_accuracy": 88,
+      "text": "Scanner input = new Scanner(System.in); int mark = input.nextInt();"
+    },
+    {
+      "id": "pascal_loop",
+      "title": "Object Pascal For Loop",
+      "mode": "code",
+      "min_wpm": 22,
+      "min_accuracy": 88,
+      "text": "for i := 1 to n do begin total := total + scores[i]; end;"
+    },
+    {
+      "id": "sql_select",
+      "title": "SQL Filter & Order",
+      "mode": "code",
+      "min_wpm": 24,
+      "min_accuracy": 90,
+      "text": "SELECT admin_no, surname, wpm FROM results WHERE accuracy >= 90 ORDER BY wpm DESC;"
+    }
+  ]
+}

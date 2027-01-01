@@ -202,6 +202,11 @@ export function renderWord(win, body) {
   };
 
   area.onkeydown = (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+      e.preventDefault();
+      body.querySelector('[data-act="save"]').click();
+      return;
+    }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') {
       e.preventDefault();
       opts.wordMode = 'print';

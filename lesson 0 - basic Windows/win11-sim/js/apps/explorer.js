@@ -5,6 +5,7 @@ import {
   createFolder,
   transferEntry,
   deleteToRecycleBin,
+  renameEntry,
   compressToZip,
   extractZip
 } from '../vfs.js';
@@ -181,6 +182,7 @@ export function renderExplorer(win, body) {
       <button type="button" class="btn" data-cmd="paste">Paste</button>
       <button type="button" class="btn" data-cmd="zip">Compress to ZIP</button>
       <button type="button" class="btn" data-cmd="unzip">Extract All</button>
+      <button type="button" class="btn" data-cmd="rename">Rename</button>
       <button type="button" class="btn" data-cmd="delete">Delete</button>
       <button type="button" class="btn" data-cmd="undo">↩ Undo</button>
     </div>
@@ -314,15 +316,37 @@ export function renderExplorer(win, body) {
 
   body.querySelector('[data-cmd="delete"]').onclick = () => {
     if (!selected) return toast('Select an item to delete.');
+    if (selected.path[0] !== 'C:' && !confirm(`Permanently delete "${selected.name}"? Network and USB files skip the Recycle Bin.`)) return;
     const res = deleteToRecycleBin(selected.path, selected.name);
     explorerSelection.delete(win.id);
-    toast(res.ok ? `Moved "${selected.name}" to Recycle Bin.` : res.error);
+    toast(res.ok ? (selected.path[0] === 'C:' ? `Moved "${selected.name}" to Recycle Bin.` : `Deleted "${selected.name}".`) : res.error);
     registerRefreshHook.refreshAll();
   };
 
   body.querySelector('[data-cmd="undo"]').onclick = () => {
     toast(popUndo() ? 'Undid last file operation.' : 'Nothing to undo.');
     registerRefreshHook.refreshAll();
+  };
+
+  body.querySelector('[data-cmd="rename"]').onclick = () => {
+    if (!selected) return toast('Select an item to rename.');
+    const next = prompt('Rename to:', selected.name);
+    if (!next) return;
+    const res = renameEntry(selected.path, selected.name, next);
+    if (res.ok) explorerSelection.delete(win.id);
+    toast(res.ok ? `Renamed to "${next.trim()}"` : res.error);
+    registerRefreshHook.refreshAll();
+  };
+
+  body.tabIndex = 0;
+  body.onkeydown = (e) => {
+    const key = e.key.toLowerCase();
+    const cmd = e.ctrlKey || e.metaKey
+      ? { c: 'copy', x: 'cut', v: 'paste', z: 'undo' }[key]
+      : { delete: 'delete', f2: 'rename' }[key];
+    if (!cmd) return;
+    e.preventDefault();
+    body.querySelector(`[data-cmd="${cmd}"]`).click();
   };
 
   // Recycle Bin restore
@@ -410,6 +434,7 @@ export function renderExplorer(win, body) {
         { id: 'copy', label: 'Copy', shortcut: 'Ctrl+C', onClick: () => body.querySelector('[data-cmd="copy"]').click() },
         { id: 'cut', label: 'Cut', shortcut: 'Ctrl+X', onClick: () => body.querySelector('[data-cmd="cut"]').click() },
         { divider: true },
+        { id: 'ren', label: 'Rename', shortcut: 'F2', onClick: () => body.querySelector('[data-cmd="rename"]').click() },
         { id: 'zip', label: 'Compress to ZIP file', onClick: () => runZip(name) }
       ];
       if (item.app === 'zip' || name.toLowerCase().endsWith('.zip')) {

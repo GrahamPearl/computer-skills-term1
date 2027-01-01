@@ -70,34 +70,28 @@
     const ROSTER_KEY = 'win11_sim_roster_v3';
     let store = { teacher: { username: 'teacher', password: 'ChangeMe!2026' }, students: [] };
 
+    let key = sessionStorage.getItem('win11_sim_teacher_key') || '';
+
     async function loadStore() {
-      try {
-        const res = await fetch('/api/roster', { cache: 'no-store' });
-        if (res.ok) store = await res.json();
-      } catch {}
-      try {
-        const local = JSON.parse(localStorage.getItem(ROSTER_KEY) || 'null');
-        if (local?.students) store = local;
-      } catch {}
-      try {
-        const subRes = await fetch('/api/submissions', { cache: 'no-store' });
-        if (subRes.ok) {
-          const subs = await subRes.json();
-          for (const sub of subs) {
-            const st = store.students.find(x => String(x.adminNo) === String(sub.adminNo));
-            if (st) {
-              const done = (sub.missions || []).filter(m => m.done).length;
-              const total = (sub.missions || []).length || 1;
-              st.performance = { completed: done, total, percent: Math.round((done / total) * 100), lastSeen: sub.exportedAt || '' };
-              if (sub.workstation) st.assignedPc = sub.workstation;
-            }
-          }
-        }
-      } catch {}
+      const headers = { 'X-Teacher-Password': key };
+      const res = await fetch('/api/roster', { cache: 'no-store', headers });
+      if (!res.ok) return false;
+      store = await res.json();
+      const subs = await (await fetch('/api/submissions', { cache: 'no-store', headers })).json();
+      for (const sub of subs) {
+        const st = store.students.find(x => String(x.adminNo) === String(sub.adminNo));
+        if (!st) continue;
+        const done = (sub.missions || []).filter(m => m.done).length;
+        const total = (sub.missions || []).length || 1;
+        st.performance = { completed: done, total, percent: Math.round((done / total) * 100), lastSeen: sub.exportedAt || '' };
+      }
+      return true;
     }
 
-    function persistLocal() {
-      localStorage.setItem(ROSTER_KEY, JSON.stringify(store));
+    async function persistLocal() {
+      const res = await fetch('/api/roster', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Teacher-Password': key }, body: JSON.stringify(store) });
+      if (!res.ok) alert('Not saved. Check the server and sign in again.');
+      return res.ok;
     }
 
     function render() {
@@ -158,7 +152,7 @@
         className: f.className.value.trim(),
         assignedPc: f.assignedPc.value.trim().toUpperCase(),
         password: f.password.value,
-        mustResetPassword: existing ? existing.mustResetPassword : (f.password.value === 'password'),
+        mustResetPassword: f.password.value === 'password' || Boolean(existing?.mustResetPassword && existing.password === f.password.value),
         passwordUpdatedAt: existing?.passwordUpdatedAt || null,
         performance: existing?.performance || { completed: 0, total: 0, percent: 0, lastSeen: null },
       };
@@ -203,9 +197,7 @@
     };
 
     document.getElementById('save-server-btn').onclick = async () => {
-      persistLocal();
-      const res = await fetch('/api/roster', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(store) });
-      alert(res.ok ? 'Roster synced to server.' : 'Saved locally (no server endpoint).');
+      if (await persistLocal()) alert('Roster synced.');
     };
 
     document.getElementById('export-csv-btn').onclick = () => {
@@ -221,37 +213,32 @@
     };
 
     document.getElementById('logout-btn').onclick = () => {
-      sessionStorage.removeItem('win11_sim_teacher_auth');
+      sessionStorage.removeItem('win11_sim_teacher_key');
       location.reload();
     };
 
     document.getElementById('class-filter').onchange = render;
     document.getElementById('search-filter').oninput = render;
 
-    document.getElementById('t-form').onsubmit = async (e) => {
-      e.preventDefault();
-      await loadStore();
-      const u = document.getElementById('t-user').value.trim();
-      const p = document.getElementById('t-pass').value;
-      const t = store.teacher || { username: 'teacher', password: 'ChangeMe!2026' };
-      if (u !== t.username || p !== t.password) {
-        document.getElementById('t-err').textContent = 'Invalid teacher credentials.';
-        return;
-      }
-      sessionStorage.setItem('win11_sim_teacher_auth', '1');
+    function showDash() {
       document.getElementById('auth-box').style.display = 'none';
       document.getElementById('dash-box').style.display = 'block';
       render();
+    }
+
+    document.getElementById('t-form').onsubmit = async (e) => {
+      e.preventDefault();
+      key = document.getElementById('t-pass').value;
+      const ok = await loadStore();
+      if (!ok || document.getElementById('t-user').value.trim() !== store.teacher.username) {
+        document.getElementById('t-err').textContent = 'Invalid teacher credentials.';
+        return;
+      }
+      sessionStorage.setItem('win11_sim_teacher_key', key);
+      showDash();
     };
 
-    (async () => {
-      await loadStore();
-      if (sessionStorage.getItem('win11_sim_teacher_auth') === '1') {
-        document.getElementById('auth-box').style.display = 'none';
-        document.getElementById('dash-box').style.display = 'block';
-        render();
-      }
-    })();
+    (async () => { if (key && await loadStore()) showDash(); })();
   </script>
 </body>
 </html>

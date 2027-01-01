@@ -1,5 +1,6 @@
 import { getState, updatePassword, setLocked } from './state.js';
 import { openApp, toast } from './apps/utilities.js';
+import { clearActiveSession } from './auth.js';
 
 export function openSecurityScreen(tasksConfig) {
   const el = document.getElementById('security-screen');
@@ -32,8 +33,12 @@ export function openSecurityScreen(tasksConfig) {
   };
   el.querySelector('[data-act="lock"]').onclick = () => {
     setLocked(true);
-    toast('Session locked (press Cancel/Unlock in overlay to resume)');
+    clearActiveSession();
+    location.reload();
   };
+  el.querySelectorAll('[data-act="switch"],[data-act="signout"]').forEach((b) => {
+    b.onclick = () => { clearActiveSession(); location.reload(); };
+  });
   el.querySelector('[data-act="passwd"]').onclick = () => {
     el.querySelector('#sec-passwd-form').classList.toggle('hidden');
   };

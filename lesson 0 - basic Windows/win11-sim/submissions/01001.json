@@ -1,0 +1,109 @@
+{
+  "adminNo": "01001",
+  "studentName": "Learner 01",
+  "workstation": "LAB-PC01",
+  "assignedPc": "LAB-PC-01",
+  "exportedAt": "2027-01-01T08:12:37.288Z",
+  "missions": [
+    {
+      "id": "copy_usb",
+      "title": "Copy Budget_2026.xlsx to F: USB Drive",
+      "done": true
+    },
+    {
+      "id": "onedrive_sync",
+      "title": "Sign in to OneDrive and save Resume.docx to cloud",
+      "done": false
+    },
+    {
+      "id": "print_pdf",
+      "title": "Export a PDF using Microsoft Print to PDF",
+      "done": true
+    },
+    {
+      "id": "kill_frozen_app",
+      "title": "Use Ctrl+Alt+Del -> Task Manager to End Task on a frozen app",
+      "done": true
+    },
+    {
+      "id": "password_rotated",
+      "title": "Change your account/OneDrive password in Settings or Security screen",
+      "done": false
+    },
+    {
+      "id": "visit_moodle_hhs",
+      "title": "Open the browser and visit http://moodle.hhs.co.za",
+      "done": true
+    },
+    {
+      "id": "teams_via_google",
+      "title": "Go to www.google.com, search MS Teams, and open the Teams log-in link",
+      "done": true
+    },
+    {
+      "id": "chrome_no_signin_no_default",
+      "title": "Open Chrome without signing in or setting it as default browser",
+      "done": true
+    },
+    {
+      "id": "cmd_net_diagnostics",
+      "title": "In CMD, run ping, tracert, and ipconfig",
+      "done": false
+    },
+    {
+      "id": "cmd_basic_ops",
+      "title": "In CMD, practice basic commands (dir, cd, echo, cls or type)",
+      "done": false
+    },
+    {
+      "id": "save_s",
+      "title": "Save or copy Resume.docx to S:\\Team_Projects",
+      "done": false
+    },
+    {
+      "id": "print_printer",
+      "title": "Print a Word document to a lab printer",
+      "done": false
+    },
+    {
+      "id": "rename_file",
+      "title": "Rename Notes.txt to My_Notes.txt",
+      "done": false
+    },
+    {
+      "id": "zip_file",
+      "title": "Compress Resume.docx to a ZIP file",
+      "done": false
+    },
+    {
+      "id": "eject_usb",
+      "title": "Safely eject the USB drive (F:)",
+      "done": false
+    },
+    {
+      "id": "lock_pc",
+      "title": "Lock the PC (Ctrl+Alt+Del, then Lock)",
+      "done": true
+    },
+    {
+      "id": "moodle_login",
+      "title": "Log in to Moodle (practice page)",
+      "done": true
+    },
+    {
+      "id": "moodle_download",
+      "title": "Download the worksheet from Moodle",
+      "done": true
+    },
+    {
+      "id": "moodle_submit",
+      "title": "Submit a PDF assignment on Moodle",
+      "done": false
+    }
+  ],
+  "metrics": {
+    "printedPdfCount": 1,
+    "tasksKilled": 2,
+    "passwordChanged": false
+  }
+}

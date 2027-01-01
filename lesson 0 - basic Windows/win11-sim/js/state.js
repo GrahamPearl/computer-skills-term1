@@ -4,6 +4,8 @@ const listeners = new Set();
 let state = null;
 let seedCache = null;
 let undoStack = [];
+let storageKey = STORAGE_KEY;
+export function setStateUser(id) { storageKey = `${STORAGE_KEY}_${id}`; }
 
 function hashSecret(raw) {
   let h = 2166136261;
@@ -107,7 +109,7 @@ function buildDefaultState(seed = {}) {
 export function loadState(seed = {}) {
   seedCache = seed;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(storageKey);
     state = raw ? { ...buildDefaultState(seed), ...JSON.parse(raw) } : buildDefaultState(seed);
   } catch {
     state = buildDefaultState(seed);
@@ -127,7 +129,7 @@ export function subscribeState(fn) {
 
 export function saveState() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    localStorage.setItem(storageKey, JSON.stringify(state));
   } catch {
     // Ignore storage quota errors in restricted LAN profiles
   }
@@ -136,25 +138,28 @@ export function saveState() {
 
 export function resetState() {
   undoStack = [];
+  const who = state?.studentSession;
   state = buildDefaultState(seedCache || {});
+  state.studentSession = who;
   saveState();
   return state;
 }
 
 export function pushUndo() {
-  undoStack.push(JSON.stringify(getState().vfs));
+  undoStack.push(JSON.stringify([getState().vfs, getState().recycleBin]));
   if (undoStack.length > 25) undoStack.shift();
 }
 
 export function popUndo() {
   if (!undoStack.length) return false;
-  getState().vfs = JSON.parse(undoStack.pop());
+  [getState().vfs, getState().recycleBin] = JSON.parse(undoStack.pop());
   saveState();
   return true;
 }
 
 export function setLocked(locked) {
   getState().locked = Boolean(locked);
+  if (locked) getState().lockCount = (getState().lockCount || 0) + 1;
   saveState();
 }
 
@@ -236,4 +241,11 @@ export function applyScenarioOverrides(scenario = {}) {
     injectFrozenTask(labelMap[scenario.spawnFrozenApp] || `${String(scenario.spawnFrozenApp).toUpperCase()}.EXE (Not Responding)`);
   }
   saveState();
+}
+export function toggleUsb() {
+  const s = getState();
+  s.vfs['F:'].mounted = !s.vfs['F:'].mounted;
+  if (!s.vfs['F:'].mounted) s.usbEjectCount = (s.usbEjectCount || 0) + 1;
+  saveState();
+  return s.vfs['F:'].mounted;
 }

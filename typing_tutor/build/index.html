@@ -486,27 +486,6 @@
             </div>
             <div id="growthChartContainer" style="min-height: 190px;"></div>
           </div>
-
-          <div class="heatmap-card">
-            <div class="flex-between" style="margin-bottom: 0.65rem;">
-              <div>
-                <h3>🔥 Per-Key Error Heatmap &amp; Targeted Drills</h3>
-                <p class="text-xs text-muted" id="heatmapSummaryText">Select a learner above to inspect missed keys and generate a 1-minute drill.</p>
-              </div>
-              <div class="flex-gap">
-                <button type="button" class="btn btn-primary btn-sm" onclick="practiceWeakKeysDrill()">🎯 Practice Weak Keys</button>
-                <button type="button" class="btn btn-secondary btn-sm" onclick="openReportCardModal()">📄 Report Card / PDF</button>
-              </div>
-            </div>
-            <div class="heatmap-legend" style="margin-bottom: 0.65rem;">
-              <span><i class="heatmap-swatch" style="background:#dcfce7;border:1px solid #86efac;"></i>0 errors</span>
-              <span><i class="heatmap-swatch" style="background:#fef08a;border:1px solid #facc15;"></i>1–2 errors</span>
-              <span><i class="heatmap-swatch" style="background:#fed7aa;border:1px solid #fb923c;"></i>3–5 errors</span>
-              <span><i class="heatmap-swatch" style="background:#fecaca;border:1px solid #f87171;"></i>6+ errors</span>
-            </div>
-            <div id="heatmapContainer"></div>
-          </div>
-
         </div>
 
         <div id="panelHistory" class="teacher-panel">
@@ -714,38 +693,6 @@
           <button type="submit" class="btn btn-danger">Permanently Clear</button>
         </div>
       </form>
-    </div>
-  </div>
-
-
-  <!-- Printable Learner Report Card Modal (Compact PDF) -->
-  <div class="modal-backdrop" id="reportCardModal">
-    <div class="modal" style="max-width: 680px;">
-      <div class="report-card-sheet" id="reportCardSheet">
-        <div class="flex-between" style="border-bottom: 2px solid var(--primary); padding-bottom: 0.6rem; margin-bottom: 0.75rem;">
-          <div>
-            <h3 style="margin:0;">TypeCraft LAN — Learner Typing Report</h3>
-            <div class="text-xs text-muted" id="rcMetaLine">Learner • Class • Admin No.</div>
-          </div>
-          <span class="badge badge-blue" id="rcBenchmarkBadge">On Track</span>
-        </div>
-        <div class="report-kpi-grid">
-          <div class="report-kpi"><div class="stat-label">Sessions</div><div class="font-mono" style="font-size:1.25rem;font-weight:800;" id="rcSessions">0</div></div>
-          <div class="report-kpi"><div class="stat-label">Avg WPM</div><div class="font-mono" style="font-size:1.25rem;font-weight:800;color:var(--primary);" id="rcAvgWpm">0</div></div>
-          <div class="report-kpi"><div class="stat-label">Best WPM</div><div class="font-mono" style="font-size:1.25rem;font-weight:800;" id="rcBestWpm">0</div></div>
-          <div class="report-kpi"><div class="stat-label">Avg Acc</div><div class="font-mono" style="font-size:1.25rem;font-weight:800;color:var(--success);" id="rcAvgAcc">0%</div></div>
-        </div>
-        <div class="text-xs" style="margin-bottom:0.65rem;"><strong>Weak Keys:</strong> <span id="rcWeakKeys" class="font-mono">—</span></div>
-        <div style="margin-bottom:0.5rem;">
-          <label class="form-label" for="rcTeacherComment">Teacher Comment</label>
-          <textarea id="rcTeacherComment" class="form-control" style="min-height:64px;" placeholder="Add brief feedback for term reporting..."></textarea>
-        </div>
-      </div>
-      <div class="flex-gap no-print" style="justify-content: flex-end; margin-top: 1rem;">
-        <button type="button" class="btn btn-secondary btn-sm" onclick="closeReportCardModal()">Close</button>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()">🖨️ Print</button>
-        <button type="button" class="btn btn-primary btn-sm" onclick="downloadCompactReportPDF()">⬇ Compact PDF</button>
-      </div>
     </div>
   </div>
 

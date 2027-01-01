@@ -71,11 +71,15 @@ export function transferEntry(srcPath, name, destPath, mode = 'move') {
     return { ok: false, error: 'Source or destination not found.' };
   }
 
-  pushUndo();
-  dstChildren[name] = structuredClone(srcChildren[name]);
-  if (mode === 'move' && JSON.stringify(srcPath) !== JSON.stringify(destPath)) {
-    delete srcChildren[name];
+  const move = mode === 'move' || mode === 'cut';
+  const same = JSON.stringify(srcPath) === JSON.stringify(destPath);
+  if (srcChildren[name].type === 'folder' && [...srcPath, name].every((p, i) => destPath[i] === p)) {
+    return { ok: false, error: 'Cannot place a folder inside itself.' };
   }
+  if (move && same) return { ok: true };
+  pushUndo();
+  dstChildren[freeName(dstChildren, name)] = structuredClone(srcChildren[name]);
+  if (move) delete srcChildren[name];
   saveState();
   return { ok: true };
 }
@@ -86,7 +90,7 @@ export function deleteToRecycleBin(folderPath, name) {
   if (!children || !children[name]) return { ok: false, error: 'Item not found.' };
   pushUndo();
   const item = children[name];
-  s.recycleBin.push({
+  if (folderPath[0] === 'C:') s.recycleBin.push({
     name,
     type: item.type,
     item: structuredClone(item),
@@ -143,4 +147,26 @@ export function listSaveTargets() {
     { id: 'onedrive', label: 'OneDrive (Cloud)', path: ['ONEDRIVE'], disabled: !s.onedrive.signedIn }
   ];
   return targets;
+}
+function freeName(children, name) {
+  if (!children[name]) return name;
+  const dot = name.lastIndexOf('.');
+  const [base, ext] = dot > 0 ? [name.slice(0, dot), name.slice(dot)] : [name, ''];
+  let next = `${base} - Copy${ext}`;
+  for (let i = 2; children[next]; i += 1) next = `${base} - Copy (${i})${ext}`;
+  return next;
+}
+
+export function renameEntry(folderPath, name, nextName) {
+  const children = getFolderChildren(folderPath);
+  const clean = (nextName || '').trim();
+  if (!children?.[name]) return { ok: false, error: 'Item not found.' };
+  if (!clean || /[\\/:*?"<>|]/.test(clean)) return { ok: false, error: 'That name is not allowed.' };
+  if (clean === name) return { ok: true };
+  if (children[clean]) return { ok: false, error: 'That name already exists.' };
+  pushUndo();
+  children[clean] = children[name];
+  delete children[name];
+  saveState();
+  return { ok: true };
 }

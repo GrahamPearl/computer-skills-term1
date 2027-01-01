@@ -1,0 +1,13 @@
+{
+  "updated": "2026-12-30",
+  "packs": [
+    {
+      "file": "term1_foundations.json",
+      "label": "Term 1 Foundations"
+    },
+    {
+      "file": "sa_code_syntax.json",
+      "label": "IT Code Syntax"
+    }
+  ]
+}
